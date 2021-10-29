@@ -6,6 +6,7 @@ import java.util.Map;
 import com.winterwell.gson.RawJson;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.io.FileUtils;
+import com.winterwell.utils.log.Log;
 import com.winterwell.utils.time.Dt;
 
 
@@ -20,6 +21,7 @@ import com.winterwell.utils.time.Dt;
  */
 public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 
+	private static final String LOGTAG = "UpdateRequest";
 	private boolean docAsUpsert;
 
 	
@@ -62,6 +64,9 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 
 
 	public UpdateRequest setDoc(Map doc) {
+		if (getScript()!=null) {
+			throw new IllegalStateException("Can't provide script and doc. Maybe use setUpsert()");
+		}
 		body().put("doc", doc);
 		return this;
 	}
@@ -150,6 +155,9 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 	}
 
 	public UpdateRequest setScript(String script) {
+		if (body().containsKey("doc")) {
+			throw new IllegalStateException("Can't provide doc and script");
+		}
 		Map s = script();
 		s.put("inline", script);
 		return this;
@@ -179,13 +187,23 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 	}
 	
 	public void setDoc(String docJson) {
+		if (getScript()!=null) {
+			throw new IllegalStateException("Can't provide script and doc");
+		}
 		// HACK - poke the doc json into a wrapping doc property
 		body().put("doc", new RawJson(docJson));
-//		setBodyJson("{\"doc\":"+docJson+"}");
+//		setBodyJson("{\"doc\":"+docJson+"}");		
 	}
 
 
-	public void setScript(PainlessScriptBuilder psb) {
+	/**
+	 * NB: If script and doc are specified, then doc will be used to initialise if the entry does not exist, 
+	 * and script will be used if the entry exists. They don't both get used.
+	 * 
+	 * See https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-update.html#update-api-example
+	 * @param psb
+	 */
+	public void setScript(PainlessScriptBuilder psb) {		
 		setScript(psb.getScript());
 		setScriptLang(psb.getLang());
 		setScriptParams(psb.getParams());
