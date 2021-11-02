@@ -134,8 +134,11 @@ public class PainlessScriptBuilder {
 			String path2 = path.substring(0, path.lastIndexOf('/'));
 			appendOp2_path_set(target, path2, null);
 			String i = bits[bits.length-1];
-			int i1 = Integer.valueOf(i)+1;
-			sb.append("if ("+target+".length < "+i1+") "+target+".add("+vs+");\nelse "+target+"."+i+"="+vs);
+			int i1 = Integer.valueOf(i)+1;			
+			// use the elvis ?: to give array-length or max -- 'cos target might be an object or an array 
+			sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i1+") "
+					+target+".add("+vs+");\nelse "+target+"."+i+"="+vs);
+			// NB: the put() code below is not needed as i does not need escaping
 			return;
 		}
 		// Does not end with an array, so there should be no out-of-bounds worries
@@ -149,7 +152,7 @@ public class PainlessScriptBuilder {
 				continue;
 			
 			}
-			// get() or put()
+			// get() or put() NB: this cannot be an array 
 			if (i==bits.length-1 && vs!=null) {
 				sb.append("put(");
 				sb.append(StrUtils.convertToJavaString(bit));

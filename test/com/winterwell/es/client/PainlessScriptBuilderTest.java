@@ -108,6 +108,47 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		System.out.println(resp.getJson());
 	}
 
+
+	@Test
+	public void testFakeArray() {
+		String json = 
+				"[{\"op\":\"add\",\"path\":\"/notarray/1\",\"value\":{\"url\":\"https://bbc.com\"}}]"
+				;
+		List diffs = new Gson().fromJson(json);
+		List<JsonPatchOp> diffsJPO = Containers.apply(diffs, diff -> new JsonPatchOp((Map)diff));
+		Printer.out(Printer.toString(diffsJPO,"\n"));
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffsJPO);
+		String script = psb.getScript();
+		Map params = psb.getParams();
+		System.out.println(script);
+		System.out.println(params);
+		
+		// does it run?
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		// make initial object
+		ESPath path = new ESPath("test", "thingy", "testFakeArray");
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("notarray", 
+					new ArrayMap(
+						"zero", new ArrayMap("url", "https://zero.com")
+					)
+			))
+			.setRefresh("true")
+			.setDebug(true)
+			.get();
+		
+		// update!
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+	}
+
 	@Test
 	public void testSimpleMap() {
 		PainlessScriptBuilder psb = new PainlessScriptBuilder();
@@ -257,6 +298,7 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		assert as==null || ! as.contains("Avocado");
 	}
 
+	
 	@Test
 	public void testCallES_patch_remove_add_replace() {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
@@ -264,11 +306,11 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		
 		ESHttpClient esjc = Dep.get(ESHttpClient.class);
 		
-		ESPath path = new ESPath(new String[]{"test"}, "testCallES_patch_remove_add_replace");
+		ESPath path = new ESPath("test", "testCallES_patch_remove_add_replace");
 		
 		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
 		
-		String b4 = "{'a':{'b':{'c':3}},'x':24}".replace('\'','"');
+		String b4 = "{'testa':{'b':{'c':3}},'x':24}".replace('\'','"');
 		Object before = WebUtils2.parseJSON(b4);
 		esjc.prepareIndex(path).setBodyDoc(before)
 			.setDebug(true)
@@ -290,7 +332,7 @@ public class PainlessScriptBuilderTest extends ESTest  {
 //	     { "op": "copy", "from": "/a/b/d", "path": "/a/b/e" }
 //	   ]
 		List<JsonPatchOp> diffs = Arrays.asList(
-			JsonPatchOp.remove("/a/b/c"),
+			JsonPatchOp.remove("/testa/b/c"),
 //			JsonPatchOp.add("/a/b/c", new String[] {"foo","bar"}),
 //			JsonPatchOp.replace("/a/b/c/0", "meh"),
 			JsonPatchOp.add("/f", "frog")
