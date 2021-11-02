@@ -16,6 +16,7 @@ import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.io.FileUtils;
 import com.winterwell.utils.time.Time;
 import com.winterwell.utils.web.JsonPatchOp;
+import com.winterwell.utils.web.JsonPatchOp.KOp;
 import com.winterwell.web.data.XId;
 
 /**
@@ -93,33 +94,85 @@ public class PainlessScriptBuilder {
 	private void appendOp(StringBuilder sb, JsonPatchOp op) {
 		String e = "e";
 		String vs = op.value==null? null : encodeValue(op.value);
+		sb.append(e);
 		switch(op.op) {
-		case add:
+		case add: // same as replace
 			// TODO add into an array should never replace
-			sb.append(e+op.path.replace('/', '.')+"="+vs+";\n");
 		case replace:
-			sb.append(e+op.path.replace('/', '.')+"="+vs+";\n");
+			appendOp2_path_set(sb, op.path, vs);
 			break;
-		case copy:
-			sb.append(e+op.path.replace('/', '.')+"="+e+op.from.replace('/', '.')+";\n");
-			break;
-		case move:
-			sb.append(e+op.path.replace('/', '.')+"="+e+op.from.replace('/', '.')+";\n");
-			sb.append(e+op.from.replace('/', '.')+"=null;\n");
-			break;
+		case copy: case move: // NB: move = copy + remove
+			StringBuilder fsb = new StringBuilder();
+			appendOp2_path_set(fsb, op.from, null);					
+			appendOp2_path_set(sb, op.path, fsb.toString());
+			if (op.op==KOp.copy) break;
+			// NB: no break so go onto remove
+			sb.append(e);
 		case remove:
-			sb.append(e+op.path.replace('/', '.')+"=null;\n");
+			appendOp2_path_set(sb,op.path,"null");
 			break;
 		case test:
 			throw new TodoException(op);
 		}
-		
+		sb.append(";\n");
+	}
+
+	/**
+	 * 
+	 * @param sb
+	 * @param path
+	 * @param vs Java encoded value, e.g. 1, "one", or myobj.subobj.myvalue
+	 */
+	private void appendOp2_path_set(StringBuilder sb, String path, String vs) {
+		assert path.length() > 1 : path;	
+		String[] bits = path.split("/"); // TODO what if a path segment uses a / character?!
+		// possible array add?
+		if (StrUtils.isInteger(bits[bits.length-1]) && vs!=null) {
+			String e = sb.substring(sb.length()-1); // HACK assume one-character entity var
+			StrUtils.pop(sb, 1); // remove e
+			StringBuilder target = new StringBuilder(e);
+			String path2 = path.substring(0, path.lastIndexOf('/'));
+			appendOp2_path_set(target, path2, null);
+			String i = bits[bits.length-1];
+			int i1 = Integer.valueOf(i)+1;
+			sb.append("if ("+target+".length < "+i1+") "+target+".add("+vs+");\nelse "+target+"."+i+"="+vs);
+			return;
+		}
+		// Does not end with an array, so there should be no out-of-bounds worries
+		sb.append('.');
+		for (int i = 1; i < bits.length; i++) { // NB: skip initial "/" from path
+			String bit = bits[i];
+			// normal
+			if (StrUtils.isWord(bit)) {
+				sb.append(bit);
+				sb.append('.');
+				continue;
+			
+			}
+			// get() or put()
+			if (i==bits.length-1 && vs!=null) {
+				sb.append("put(");
+				sb.append(StrUtils.convertToJavaString(bit));
+				sb.append(','); sb.append(vs);
+				sb.append(")");
+				return; // done
+			} else {
+				sb.append("get(");
+				sb.append(StrUtils.convertToJavaString(bit));
+				sb.append(").");
+			}
+		}
+		// pop the end .
+		StrUtils.pop(sb, 1);
+		// set the value
+		if (vs==null) return;
+		sb.append("=");
+		sb.append(vs);
 	}
 
 /**
- * TODO use in {@link #fromJsonObject2(Map, StringBuilder, String)}from
  * @param v
- * @return
+ * @return v for Painless - possibly adding it to params
  */
 	private String encodeValue(Object v) {
 		if (v instanceof Collection || v.getClass().isArray() || v instanceof Map) {

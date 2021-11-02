@@ -9,15 +9,104 @@ import org.junit.Test;
 
 import com.winterwell.es.ESPath;
 import com.winterwell.es.ESTest;
+import com.winterwell.gson.Gson;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.Printer;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
+import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.web.JsonPatchOp;
 import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.utils.web.WebUtils2;
 
 public class PainlessScriptBuilderTest extends ESTest  {
+
+
+	@Test
+	public void testCharacterEscapingBug() {
+		String json = "[{\"op\":\"remove\",\"path\":\"/videos/0/created\"},{\"op\":\"remove\",\"path\":\"/videos/0/width\"},{\"op\":\"replace\",\"path\":\"/videos/0/videoSeconds\",\"value\":2},{\"op\":\"remove\",\"path\":\"/videos/0/nested\"},{\"op\":\"remove\",\"path\":\"/videos/0/height\"},{\"op\":\"remove\",\"path\":\"/videos/0/duration/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/duration/unit\",\"value\":\"SECOND\"},{\"op\":\"remove\",\"path\":\"/videos/0/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/url\",\"value\":\"https://testmedia.good-loop.com/uploads/standard/MOV__4040-8852897961076453553.mp4\"},{\"op\":\"add\",\"path\":\"/videos/0/@type\",\"value\":\"VideoObject\"},{\"op\":\"add\",\"path\":\"/videos/1\",\"value\":{\"url\":\"https://testmedia.good-loop.com/uploads/mobile/MOV__4040-8852897961076453553.mp4\",\"duration\":{\"n\":2,\"unit\":\"SECOND\"},\"videoSeconds\":2,\"format\":\"video\",\"mobile\":true,\"@type\":\"VideoObject\"}}]";
+		List diffs = new Gson().fromJson(json);
+		List<JsonPatchOp> diffsJPO = Containers.apply(diffs, diff -> new JsonPatchOp((Map)diff));
+		Printer.out(Printer.toString(diffsJPO,"\n"));
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffsJPO);
+		String script = psb.getScript();
+		Map params = psb.getParams();
+		System.out.println(script);
+		System.out.println(params);
+		
+		// does it run?
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		// make initial object
+		ESPath path = new ESPath("test", "testCharacterEscapingBug");
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("videos", Arrays.asList(
+					new ArrayMap(
+						"height", 100,
+						"duration", new ArrayMap("@class", "FooClass")
+					)
+			)))
+			.setRefresh("true")
+			.setDebug(true)
+			.get();
+		
+		// update!
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+	}
+	
+
+
+	@Test
+	public void testCharacterEscapingBug_oneBit() {
+		String json = 
+//				"[{\"op\":\"add\",\"path\":\"/videos/0/duration/unit\",\"value\":\"SECOND\"}]"
+//				"[{\"op\":\"replace\",\"path\":\"/videos/0\",\"value\":{\"url\":\"https://testmedia.good-loop.com/uploads/mobile/MOV__4040-8852897961076453553.mp4\",\"duration\":{\"n\":2,\"unit\":\"SECOND\"},\"videoSeconds\":2,\"format\":\"video\",\"mobile\":true,\"@type\":\"VideoObject\"}}]"
+//				"[{\"op\":\"add\",\"path\":\"/videos/1\",\"value\":7}]"
+				"[{\"op\":\"add\",\"path\":\"/videos/1\",\"value\":{\"url\":\"https://testmedia.good-loop.com/uploads/mobile/MOV__4040-8852897961076453553.mp4\",\"duration\":{\"n\":2,\"unit\":\"SECOND\"},\"videoSeconds\":2,\"format\":\"video\",\"mobile\":true,\"@type\":\"VideoObject\"}}]"
+
+				;
+		List diffs = new Gson().fromJson(json);
+		List<JsonPatchOp> diffsJPO = Containers.apply(diffs, diff -> new JsonPatchOp((Map)diff));
+		Printer.out(Printer.toString(diffsJPO,"\n"));
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffsJPO);
+		String script = psb.getScript();
+		Map params = psb.getParams();
+		System.out.println(script);
+		System.out.println(params);
+		
+		// does it run?
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		// make initial object
+		ESPath path = new ESPath("test", "thingy", "testCharacterEscapingBug_oneBit");
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("videos", Arrays.asList(
+					new ArrayMap(
+						"height", 100,
+						"duration", new ArrayMap("@class", "FooClass")
+					)
+			)))
+			.setRefresh("true")
+			.setDebug(true)
+			.get();
+		
+		// update!
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+	}
 
 	@Test
 	public void testSimpleMap() {
