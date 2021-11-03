@@ -93,7 +93,7 @@ public class PainlessScriptBuilder {
 
 	private void appendOp(StringBuilder sb, JsonPatchOp op) {
 		String e = "e";
-		String vs = op.value==null? null : encodeValue(op.value);
+		String vs = op.value==null? "null" : encodeValue(op.value);
 		sb.append(e);
 		switch(op.op) {
 		case add: // same as replace

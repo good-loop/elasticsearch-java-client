@@ -251,7 +251,7 @@ public class PainlessScriptBuilderTest extends ESTest  {
 
 	
 	@Test
-	public void testCallES_setNull() {
+	public void testCallES_setNull_byRemove() {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
 		brbt.testBulkIndex1();
 		
@@ -296,6 +296,47 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		// ...removed?
 		List as = SimpleJson.getList(got, "a");
 		assert as==null || ! as.contains("Avocado");
+	}
+
+	
+
+	@Test
+	public void testCallES_setNull_byReplace() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		
+		ESPath path = new ESPath(new String[]{"test"}, "testCallES_setNull2");
+		
+		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
+		
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("name", "my-test", "dntn", new ArrayMap("value", 213))
+				)
+			.setRefresh("true")
+			.get();
+
+		List<JsonPatchOp> diffs = Arrays.asList(
+			JsonPatchOp.replace("/dntn", null)
+		);
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		Printer.out(psb.toString());
+		
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+		
+		// get
+		Map<String, Object> got = esjc.get(path);
+		Printer.out(got);
+		// ...removed?
+		Object as = got.get("dntn");
+		assert as==null;
 	}
 
 	
