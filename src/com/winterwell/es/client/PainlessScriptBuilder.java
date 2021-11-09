@@ -27,6 +27,8 @@ import com.winterwell.web.data.XId;
  */
 public class PainlessScriptBuilder {
 
+	private static final String NULL_STRING = "null";
+
 	private String script;
 
 	Map params = new ArrayMap();
@@ -93,7 +95,7 @@ public class PainlessScriptBuilder {
 
 	private void appendOp(StringBuilder sb, JsonPatchOp op) {
 		String e = "e";
-		String vs = op.value==null? "null" : encodeValue(op.value);
+		String vs = op.value==null? NULL_STRING : encodeValue(op.value);
 		sb.append(e);
 		switch(op.op) {
 		case add: // same as replace
@@ -109,7 +111,7 @@ public class PainlessScriptBuilder {
 			// NB: no break so go onto remove
 			sb.append(e);
 		case remove:
-			appendOp2_path_set(sb,op.path,"null");
+			appendOp2_path_set(sb,op.path,NULL_STRING);
 			break;
 		case test:
 			throw new TodoException(op);
@@ -134,10 +136,18 @@ public class PainlessScriptBuilder {
 			String path2 = path.substring(0, path.lastIndexOf('/'));
 			appendOp2_path_set(target, path2, null);
 			String i = bits[bits.length-1];
-			int i1 = Integer.valueOf(i)+1;			
+			int i1 = Integer.valueOf(i)+2; // NB: e.g. [a,b].length = 2, so remove /foo/1 works, 2 < i+2			
 			// use the elvis ?: to give array-length or max -- 'cos target might be an object or an array 
-			sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i1+") "
-					+target+".add("+vs+");\nelse "+target+"."+i+"="+vs);
+			sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i1+") ");
+			// ...array action
+			// 		...HACK add or remove?
+			if (vs==NULL_STRING) {
+				sb.append(target+".remove("+i+");");
+			} else {
+				sb.append(target+".add("+vs+");");
+			}
+			// ...object action
+			sb.append("else "+target+"."+i+"="+vs);
 			// NB: the put() code below is not needed as i does not need escaping
 			return;
 		}
