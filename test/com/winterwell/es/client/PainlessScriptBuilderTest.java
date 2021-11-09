@@ -340,6 +340,47 @@ public class PainlessScriptBuilderTest extends ESTest  {
 	}
 
 	
+
+	@Test
+	public void testNullInArrayBug() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		
+		ESPath path = new ESPath(new String[]{"test"}, "testNullInArrayBug");
+		
+		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
+		
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("name", "my-test", "nums", Arrays.asList("zero","one","two"))
+				)
+			.setRefresh("true")
+			.get();
+
+		// based on looking at jsonpatch output in .js
+		List<JsonPatchOp> diffs = Arrays.asList(
+			JsonPatchOp.remove("/nums/2")
+		);
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		Printer.out(psb.toString());
+		
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+		
+		// get
+		Map<String, Object> got = esjc.get(path);
+		Printer.out(got);
+		// ...removed?
+		List nums = SimpleJson.getList(got, "nums");
+		assert Containers.same(nums, Arrays.asList("zero","one")) : nums;
+	}
+
+	
 	@Test
 	public void testCallES_patch_remove_add_replace() {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
