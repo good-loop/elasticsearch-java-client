@@ -145,7 +145,8 @@ public class PainlessScriptBuilder {
 					sb.append(target+".remove("+i+");");
 			} else { 
 				// If target key is beyond length of array, this is an "add to array" operation
-				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i+") ");
+				int i2 = Integer.valueOf(i) + 1; // correct for zero-indexing
+				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i2+") ");
 					sb.append(target+".add("+vs+");");
 			}
 			// `else` for either case of `if` above:
