@@ -136,17 +136,19 @@ public class PainlessScriptBuilder {
 			String path2 = path.substring(0, path.lastIndexOf('/'));
 			appendOp2_path_set(target, path2, null);
 			String i = bits[bits.length-1];
-			int i1 = Integer.valueOf(i)+2; // NB: e.g. [a,b].length = 2, so remove /foo/1 works, 2 < i+2			
-			// use the elvis ?: to give array-length or max -- 'cos target might be an object or an array 
-			sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i1+") ");
-			// ...array action
-			// 		...HACK add or remove?
+			
+			// Array operation (add/remove index) or object operation (assign obj[key] = value)?
+			// 	...HACK add or remove?
 			if (vs==NULL_STRING) {
+				// If target key is within length of array, this is a "remove from array" operation
+				sb.append("if (("+target+".length ?: 0) > "+i+") ");
 				sb.append(target+".remove("+i+");");
-			} else {
+			} else { 
+				// If target key is beyond length of array, this is an "add to array" operation
+				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i+") ");
 				sb.append(target+".add("+vs+");");
 			}
-			// ...object action
+			// If invalid index vs bounds for add/remove, or target is not an array, this is an "assign in object" operation
 			sb.append("else "+target+"."+i+"="+vs);
 			// NB: the put() code below is not needed as i does not need escaping
 			return;
