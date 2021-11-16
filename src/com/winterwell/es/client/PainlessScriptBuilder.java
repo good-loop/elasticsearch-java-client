@@ -142,11 +142,12 @@ public class PainlessScriptBuilder {
 			if (vs==NULL_STRING) {
 				// If target key is within length of array, this is a "remove from array" operation
 				sb.append("if (("+target+".length ?: 0) > "+i+") ");
-					sb.append(target+".remove("+i+");");
+				sb.append(target+".remove("+i+");");
 			} else { 
 				// If target key is beyond length of array, this is an "add to array" operation
-				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i+") ");
-					sb.append(target+".add("+vs+");");
+				int i2 = Integer.valueOf(i) + 1; // correct for zero-indexing
+				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i2+") ");
+				sb.append(target+".add("+vs+");");
 			}
 			// `else` for either case of `if` above:
 			// If invalid index vs bounds for add/remove, or target is not an array, this is an "assign in object" operation
