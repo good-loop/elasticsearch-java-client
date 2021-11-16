@@ -142,12 +142,13 @@ public class PainlessScriptBuilder {
 			if (vs==NULL_STRING) {
 				// If target key is within length of array, this is a "remove from array" operation
 				sb.append("if (("+target+".length ?: 0) > "+i+") ");
-				sb.append(target+".remove("+i+");");
+					sb.append(target+".remove("+i+");");
 			} else { 
 				// If target key is beyond length of array, this is an "add to array" operation
 				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i+") ");
-				sb.append(target+".add("+vs+");");
+					sb.append(target+".add("+vs+");");
 			}
+			// `else` for either case of `if` above:
 			// If invalid index vs bounds for add/remove, or target is not an array, this is an "assign in object" operation
 			sb.append("else "+target+"."+i+"="+vs);
 			// NB: the put() code below is not needed as i does not need escaping
