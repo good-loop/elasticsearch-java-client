@@ -15,6 +15,7 @@ import com.winterwell.es.fail.ESIndexAlreadyExistsException;
 import com.winterwell.es.fail.ESIndexNotFoundException;
 import com.winterwell.es.fail.ESIndexReadOnlyException;
 import com.winterwell.es.fail.ESMapperParsingException;
+import com.winterwell.es.fail.ESScriptException;
 import com.winterwell.es.fail.IElasticException;
 import com.winterwell.gson.Gson;
 import com.winterwell.gson.GsonBuilder;
@@ -420,7 +421,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 			return r;
 		} catch(WebEx ex) {
 			// Quite possibly a script error
-			// e.g. 40X
+			// e.g. 40X			
 			return new ESHttpResponse(this, wrapError(ex, this));
 		} catch(Throwable ex) {
 			throw wrapError(ex, this);
@@ -515,13 +516,19 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 					throw new ESIndexReadOnlyException(ex40x);
 				}
 			}
-			// TODO parse the json errorPage
+			// TODO parse the json errorPage and get type
 			if (msg.contains("mapper_parsing_exception")) {
 				return new ESMapperParsingException(msg);
 			}
 			// NB: type:index_already_exists_exception in ESv5, resouce_already_exists_exception in ESv7
 			if (msg.contains("already_exists_exception")) {
 				return new ESIndexAlreadyExistsException(msg);
+			}
+			if (msg.contains("script_exception")) {
+				if (msg.contains("index_out_of_bounds_exception")) {
+					return new ESScriptException.OutOfBoundsException(msg);
+				}
+				return new ESScriptException(msg);
 			}
 		}		
 		// wrap

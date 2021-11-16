@@ -9,6 +9,7 @@ import org.junit.Test;
 
 import com.winterwell.es.ESPath;
 import com.winterwell.es.ESTest;
+import com.winterwell.es.fail.ESScriptException;
 import com.winterwell.gson.Gson;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.Printer;
@@ -24,7 +25,7 @@ public class PainlessScriptBuilderTest extends ESTest  {
 
 	@Test
 	public void testCharacterEscapingBug() {
-		String json = "[{\"op\":\"remove\",\"path\":\"/videos/0/created\"},{\"op\":\"remove\",\"path\":\"/videos/0/width\"},{\"op\":\"replace\",\"path\":\"/videos/0/videoSeconds\",\"value\":2},{\"op\":\"remove\",\"path\":\"/videos/0/nested\"},{\"op\":\"remove\",\"path\":\"/videos/0/height\"},{\"op\":\"remove\",\"path\":\"/videos/0/duration/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/duration/unit\",\"value\":\"SECOND\"},{\"op\":\"remove\",\"path\":\"/videos/0/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/url\",\"value\":\"https://testmedia.good-loop.com/uploads/standard/MOV__4040-8852897961076453553.mp4\"},{\"op\":\"add\",\"path\":\"/videos/0/@type\",\"value\":\"VideoObject\"},{\"op\":\"add\",\"path\":\"/videos/1\",\"value\":{\"url\":\"https://testmedia.good-loop.com/uploads/mobile/MOV__4040-8852897961076453553.mp4\",\"duration\":{\"n\":2,\"unit\":\"SECOND\"},\"videoSeconds\":2,\"format\":\"video\",\"mobile\":true,\"@type\":\"VideoObject\"}}]";
+		String json = "[{\"op\":\"add\",\"path\":\"/videos/0/created\"},{\"op\":\"add\",\"path\":\"/videos/0/width\"},{\"op\":\"replace\",\"path\":\"/videos/0/videoSeconds\",\"value\":2},{\"op\":\"add\",\"path\":\"/videos/0/nested\"},{\"op\":\"add\",\"path\":\"/videos/0/height\"},{\"op\":\"add\",\"path\":\"/videos/0/duration/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/duration/unit\",\"value\":\"SECOND\"},{\"op\":\"remove\",\"path\":\"/videos/0/@class\"},{\"op\":\"add\",\"path\":\"/videos/0/url\",\"value\":\"https://testmedia.good-loop.com/uploads/standard/MOV__4040-8852897961076453553.mp4\"},{\"op\":\"add\",\"path\":\"/videos/0/@type\",\"value\":\"VideoObject\"},{\"op\":\"add\",\"path\":\"/videos/1\",\"value\":{\"url\":\"https://testmedia.good-loop.com/uploads/mobile/MOV__4040-8852897961076453553.mp4\",\"duration\":{\"n\":2,\"unit\":\"SECOND\"},\"videoSeconds\":2,\"format\":\"video\",\"mobile\":true,\"@type\":\"VideoObject\"}}]";
 		List diffs = new Gson().fromJson(json);
 		List<JsonPatchOp> diffsJPO = Containers.apply(diffs, diff -> new JsonPatchOp((Map)diff));
 		Printer.out(Printer.toString(diffsJPO,"\n"));
@@ -52,13 +53,57 @@ public class PainlessScriptBuilderTest extends ESTest  {
 			.get();
 		
 		// update!
-		UpdateRequest up = esjc.prepareUpdate(path);
-		up.setRefresh(KRefresh.TRUE);
-		up.setScript(psb);
-		up.setDebug(true);
-		IESResponse resp = up.get();
-		resp.check();
-		System.out.println(resp.getJson());
+		try {
+			UpdateRequest up = esjc.prepareUpdate(path);
+			up.setRefresh(KRefresh.TRUE);
+			up.setScript(psb);
+			up.setDebug(true);
+			IESResponse resp = up.get();
+			resp.check();
+			System.out.println(resp.getJson());
+		} catch(ESScriptException.OutOfBoundsException ess) {
+			System.out.println(ess);
+		}
+	}
+	
+
+	
+
+	@Test
+	public void testSyntaxErrorExceptionReporting() {
+		String script = "foobar";
+		
+		// does it run?
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		// make initial object
+		ESPath path = new ESPath("test", "testCharacterEscapingBug");
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("videos", Arrays.asList(
+					new ArrayMap(
+						"height", 100,
+						"duration", new ArrayMap("@class", "FooClass")
+					)
+			)))
+			.setRefresh("true")
+			.setDebug(true)
+			.get();
+		
+		// update!
+		try {
+			UpdateRequest up = esjc.prepareUpdate(path);
+			up.setRefresh(KRefresh.TRUE);
+			up.setScriptLang("painless");
+			up.setScript(script);
+			up.setDebug(true);
+			IESResponse resp = up.get();
+			resp.check();
+			System.out.println(resp.getJson());
+			assert false;
+		} catch(ESScriptException ess) {
+			System.out.println(ess);
+		}
 	}
 	
 
@@ -99,13 +144,17 @@ public class PainlessScriptBuilderTest extends ESTest  {
 			.get();
 		
 		// update!
-		UpdateRequest up = esjc.prepareUpdate(path);
-		up.setRefresh(KRefresh.TRUE);
-		up.setScript(psb);
-		up.setDebug(true);
-		IESResponse resp = up.get();
-		resp.check();
-		System.out.println(resp.getJson());
+		try {
+			UpdateRequest up = esjc.prepareUpdate(path);
+			up.setRefresh(KRefresh.TRUE);
+			up.setScript(psb);
+			up.setDebug(true);
+			IESResponse resp = up.get();
+			resp.check();
+			System.out.println(resp.getJson());
+		} catch(ESScriptException.OutOfBoundsException ess) {
+			System.out.println(ess);
+		}
 	}
 
 
@@ -342,7 +391,66 @@ public class PainlessScriptBuilderTest extends ESTest  {
 	
 
 	@Test
-	public void testNullInArrayBug() {
+	public void testNullInArrayBug_middleNull() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		
+		ESPath path = new ESPath(new String[]{"test"}, "testNullInArrayBug");
+		
+		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
+		
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap(
+					"name", "my-test",
+					"nums", Arrays.asList("zero","one","two"),
+					"fruit", Arrays.asList("apple", "banana", "cantaloupe"),
+					"inner", new ArrayMap(
+							"colours", Arrays.asList("red", "green", "blue"),
+							"people", Arrays.asList("alice", "bob", "claire")
+					)
+				)
+			)
+			.setRefresh("true")
+			.get();
+
+		// based on looking at jsonpatch output in .js
+		List<JsonPatchOp> diffs = Arrays.asList(
+			JsonPatchOp.remove("/nums/2"), // Remove last item from top-level list
+			JsonPatchOp.remove("/fruit/1"), // Remove middle item from top-level list
+			JsonPatchOp.remove("/inner/colours/2"), // Remove last item from nested list
+			JsonPatchOp.remove("/inner/people/1") // Remove middle item from nested list
+		);
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		Printer.out(psb.toString());
+		
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+		
+		// get
+		Map<String, Object> got = esjc.get(path);
+		Printer.out(got);
+		// ...removed?
+		List nums = SimpleJson.getList(got, "nums");
+		List fruit = SimpleJson.getList(got, "fruit");
+		Map inner = SimpleJson.get(got, "inner");
+		List colours = SimpleJson.getList(inner, "colours");
+		List people = SimpleJson.getList(inner, "people");
+		assert Containers.same(nums, Arrays.asList("zero","one")) : nums;
+		assert Containers.same(fruit, Arrays.asList("apple","cantaloupe")) : fruit;
+		assert Containers.same(colours, Arrays.asList("red","green")) : colours;
+		assert Containers.same(people, Arrays.asList("alice","claire")) : people;
+	}
+
+	
+
+	@Test
+	public void testNullInArrayBug_simple() {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
 		brbt.testBulkIndex1();
 		ESHttpClient esjc = Dep.get(ESHttpClient.class);
