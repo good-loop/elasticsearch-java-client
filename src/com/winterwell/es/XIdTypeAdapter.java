@@ -21,7 +21,8 @@ public final class XIdTypeAdapter implements JsonSerializer<XId>, JsonDeserializ
 	
 	@Override
 	public XId deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
-			throws JsonParseException {
+			throws JsonParseException 
+	{
 		if (json.isJsonPrimitive()) { 
 			return new XId(json.getAsString(), false);
 		}
