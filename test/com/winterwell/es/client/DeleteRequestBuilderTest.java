@@ -11,6 +11,7 @@ import com.winterwell.web.WebEx;
 
 public class DeleteRequestBuilderTest extends ESTest {
 
+	
 	@Test
 	public void testPutGetDelete() {
 		ESHttpClient esjc = getESJC();		
