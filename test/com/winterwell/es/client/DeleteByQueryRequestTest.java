@@ -64,7 +64,10 @@ public class DeleteByQueryRequestTest extends ESTest {
 
 		// and delete it!
 		DeleteByQueryRequest drb = new DeleteByQueryRequest(esjc, idx);
-		drb.setQuery(ESQueryBuilders.dateRangeQuery("time", null, new Time(2021,11,30,23,59,59)));
+		drb.setQuery(ESQueryBuilders.dateRangeQuery("time", 
+				null, //new Time(2021,12,1), 
+				new Time(2021,11,30,23,59,59)
+				));
 		drb.setDebug(true);
 		
 		drb.get().check();
