@@ -14,6 +14,9 @@ import com.google.common.util.concurrent.MoreExecutors;
 import com.winterwell.es.ESPath;
 import com.winterwell.es.client.admin.IndicesAdminClient;
 import com.winterwell.es.client.admin.StatsRequest;
+import com.winterwell.es.fail.ESAliasException;
+import com.winterwell.es.fail.ESException;
+import com.winterwell.es.fail.ESIndexNotFoundException;
 import com.winterwell.gson.JsonElement;
 import com.winterwell.gson.JsonObject;
 import com.winterwell.gson.JsonParser;
@@ -238,15 +241,39 @@ public class ESHttpClient implements Flushable {
 	}
 
 	/**
-	 * Convenience for using {@link GetRequest} to get a document (with no routing)
-	 * @return source-as-map, or null if not found
+	 * @deprecated type is gone
+	 * @param index
+	 * @param type
+	 * @param id
+	 * @return
 	 */
 	public Map<String, Object> get(String index, String type, String id) {
+		return get(index, id);
+	}
+	
+	/**
+	 * Convenience for using {@link GetRequest} to get a document (with no routing)
+	 * @return source-as-map, or null if not found
+	 * @throws 
+	 */
+	public Map<String, Object> get(String index, String id) throws ESException {
 		GetRequest gr = new GetRequest(this);
-		gr.setIndex(index).setType(type).setId(id);
+		gr.setIndex(index).setId(id);
 		gr.setSourceOnly(true);
 		GetResponse r = gr.get();
-		if ( ! r.isSuccess()) return null;
+		if ( ! r.isSuccess()) {
+			// why not?
+			Exception err = r.getError();
+			if (err instanceof ESIndexNotFoundException) {
+				return null; //404 - fine
+			}
+			if (err instanceof ESAliasException) {
+				throw (ESException) err;
+			}
+			// odd!
+			Log.e("ESJC", "return null from get "+index+"/"+id+" after "+err);
+			return null;
+		}
 		return r.getSourceAsMap();
 	}
 	

@@ -271,4 +271,16 @@ public class ESQueryBuilders {
 		)));
 		return new ESQueryBuilder(qmap);
 	}
+
+	/**
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-ids-query.html
+	 * @param asList
+	 * @return
+	 */
+	public static ESQueryBuilder ids(List<String> ids) {
+		Map termValue = new ArrayMap("ids", new ArrayMap(
+				"values", ids
+			));			
+		return new ESQueryBuilder(termValue);
+	}
 }

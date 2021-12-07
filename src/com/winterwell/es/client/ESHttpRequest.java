@@ -9,6 +9,7 @@ import com.winterwell.es.ESPath;
 import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.es.client.suggest.Suggester;
+import com.winterwell.es.fail.ESAliasException;
 import com.winterwell.es.fail.ESDocNotFoundException;
 import com.winterwell.es.fail.ESException;
 import com.winterwell.es.fail.ESIndexAlreadyExistsException;
@@ -529,6 +530,9 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 					return new ESScriptException.OutOfBoundsException(msg);
 				}
 				return new ESScriptException(msg);
+			}
+			if (msg.contains("more than one index associate")) {
+				return new ESAliasException(msg);
 			}
 		}		
 		// wrap
