@@ -448,7 +448,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		curl = StrUtils.compactWhitespace(curl);
 		curl = curl.replace("\\u003d","="); // a bit more readable
 		// add the content type (required from ESv6+)
-		curl += " -H'Content-Type: application/json'";
+//		curl += " -H'Content-Type: application/json'";
 		Log.d("ES.curl", curl);		
 	}
 

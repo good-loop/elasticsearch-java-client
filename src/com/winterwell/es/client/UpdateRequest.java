@@ -159,7 +159,7 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 			throw new IllegalStateException("Can't provide doc and script");
 		}
 		Map s = script();
-		s.put("inline", script);
+		s.put("source", script);
 		return this;
 	}
 	
