@@ -439,6 +439,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 				Log.w("ESHttpRequest", "slow dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
 				try {
 					File debugFile = new File("temp",getClass().getSimpleName()+".slow."+Utils.getRandom().nextInt(100)+".curl");
+					debugFile.getParentFile().mkdirs();
 					FileUtils.write(debugFile, curl);
 				} catch (Throwable bleurgh) {
 					Log.w("ESJC.debug.swallow", bleurgh);
