@@ -1,5 +1,6 @@
 package com.winterwell.es.client;
 
+import java.io.File;
 import java.util.Map;
 
 import org.eclipse.jetty.util.ajax.JSON;
@@ -25,7 +26,11 @@ import com.winterwell.utils.StrUtils;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.containers.ArraySet;
+import com.winterwell.utils.io.FileUtils;
 import com.winterwell.utils.log.Log;
+import com.winterwell.utils.time.Dt;
+import com.winterwell.utils.time.TUnit;
+import com.winterwell.utils.time.Time;
 import com.winterwell.utils.web.WebUtils;
 import com.winterwell.utils.web.WebUtils2;
 import com.winterwell.web.FakeBrowser;
@@ -372,6 +377,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		final String threadName = Thread.currentThread().getName();
 		Thread.currentThread().setName("ESHttpClient: "+this);	
 		String curl = "";
+		Time start = new Time();
 		try {
 			// random load balancing (if we have multiple servers setup)
 			String server = Utils.getRandomMember(esjc.servers);
@@ -427,6 +433,19 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		} catch(Throwable ex) {
 			throw wrapError(ex, this);
 		} finally {
+			// Debug Dec 2021 - delete when fixed
+			Dt dt = start.dt(new Time());
+			if (TUnit.MINUTE.dt.isShorterThan(dt)) {
+				Log.w("ESHttpRequest", "slow dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
+				try {
+					File debugFile = new File("temp",getClass().getSimpleName()+".slow."+Utils.getRandom().nextInt(100)+".curl");
+					FileUtils.write(debugFile, curl);
+				} catch (Throwable bleurgh) {
+					Log.w("ESJC.debug.swallow", bleurgh);
+				}
+			} else {
+				Log.w("ESHttpRequest", "OK dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
+			}
 			Thread.currentThread().setName(threadName);
 		}
 	}

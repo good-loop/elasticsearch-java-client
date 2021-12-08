@@ -21,6 +21,7 @@ import com.winterwell.gson.JsonElement;
 import com.winterwell.gson.JsonObject;
 import com.winterwell.gson.JsonParser;
 import com.winterwell.utils.Dep;
+import com.winterwell.utils.TimeOut;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.time.TUnit;
@@ -60,9 +61,7 @@ public class ESHttpClient implements Flushable {
 	/**
 	 * You can optionally request a future.
 	 */
-	private static final ListeningExecutorService threads 
-							= MoreExecutors.listeningDecorator(
-									Executors.newFixedThreadPool(20));
+	private static ListeningExecutorService threads;
 
 	
 	
@@ -146,13 +145,26 @@ public class ESHttpClient implements Flushable {
 	}
 	
 	public static ListeningExecutorService getThreads() {
+		if (threads==null) {
+			getThreads2();
+		}
 		return threads;
 	}
 	
 	
+	private static synchronized void getThreads2() {
+		if (threads != null) return;
+		ESConfig esc = Dep.getWithDefault(ESConfig.class, new ESConfig());
+		int numThreads = Math.min(esc.numESThreads, 1);
+		Log.d("ES", "make thread pool: "+numThreads);
+		threads = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(numThreads));
+	}
+
+
 	/**
 	 * Pass the call across threads. This will "preserve" stacktrace across threads for easier debugging.
 	 */
+	// ??: Would it be better to remove threading code from ESJC, and leave it to the application instead??
 	class CallES implements Callable<ESHttpResponse> {
 		
 		@Override

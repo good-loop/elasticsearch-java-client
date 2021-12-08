@@ -70,7 +70,7 @@ public class ESConfig {
 	private String indexAliasVersion = new Time().format("MMMyy").toLowerCase();
 	
 	@Option(description="milliseconds for the http request to timeout")
-	public long esRequestTimeout = TUnit.MINUTE.millisecs;
+	public long esRequestTimeout = TUnit.MINUTE.millisecs / 3; // 20 seconds to comply
 		
 	public Gson getGson() {
 		if (gson!=null) return gson;
@@ -85,6 +85,9 @@ public class ESConfig {
 		return this;
 	}
 
+	@Option
+	int numESThreads = 20;
+	
 	/**
 	 * Convenience hack: It's handy to make an index with a version name (e.g. "foo_jun18")
 	 * and an alias with a public name (e.g. "foo"). This provides a convenient place

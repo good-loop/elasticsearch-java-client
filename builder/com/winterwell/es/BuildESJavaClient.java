@@ -13,7 +13,7 @@ public class BuildESJavaClient extends BuildWinterwellProject {
 	public BuildESJavaClient() {
 		super("elasticsearch-java-client");
 		setIncSrc(true);
-		setVersion("1.0.3-ES7");  // 7 Dec 2021
+		setVersion("1.0.4-ES7");  // 7 Dec 2021
 	}
 
 	@Override
