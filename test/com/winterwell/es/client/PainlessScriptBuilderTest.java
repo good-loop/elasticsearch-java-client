@@ -7,6 +7,7 @@ import java.util.Map;
 import org.eclipse.jetty.util.ajax.JSON;
 import org.junit.Test;
 
+import com.winterwell.datalog.DataLogEvent;
 import com.winterwell.es.ESPath;
 import com.winterwell.es.ESTest;
 import com.winterwell.es.fail.ESScriptException;
@@ -345,6 +346,31 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		// ...removed?
 		List as = SimpleJson.getList(got, "a");
 		assert as==null || ! as.contains("Avocado");
+	}
+
+	
+
+	
+	@Test
+	public void testScript_setNull_byRemove() {
+
+		List<JsonPatchOp> diffs = Arrays.asList(
+			JsonPatchOp.remove("/a"),
+			JsonPatchOp.remove("/b/1"),
+			JsonPatchOp.replace("/b/1", "c")
+		);
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		String s = psb.getScript();
+		Printer.out(s);
+	}
+	
+
+	
+	@Test
+	public void testScript_DatalogEvent() {
+		DataLogEvent event = new DataLogEvent("test", "testid", 1, new String[] {"a","b"}, new ArrayMap("cause","worry","oxid","danw"));
+		Map<String, Object> doc = event.toJson2();
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonObject(doc);
 	}
 
 	

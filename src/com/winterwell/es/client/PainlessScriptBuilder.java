@@ -68,6 +68,10 @@ public class PainlessScriptBuilder {
 	PainlessScriptBuilder() {
 	}
 
+	/**
+	 * Build and return the script
+	 * @return
+	 */
 	public String getScript() {
 		if (script==null) buildScript();
 		return script;
