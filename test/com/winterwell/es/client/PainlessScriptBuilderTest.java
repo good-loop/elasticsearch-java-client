@@ -371,6 +371,8 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		DataLogEvent event = new DataLogEvent("test", "testid", 1, new String[] {"a","b"}, new ArrayMap("cause","worry","oxid","danw"));
 		Map<String, Object> doc = event.toJson2();
 		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonObject(doc);
+		String s = psb.getScript();
+		Printer.out(s);
 	}
 
 	
