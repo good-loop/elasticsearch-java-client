@@ -21,11 +21,9 @@ import com.winterwell.gson.JsonElement;
 import com.winterwell.gson.JsonObject;
 import com.winterwell.gson.JsonParser;
 import com.winterwell.utils.Dep;
-import com.winterwell.utils.TimeOut;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.time.TUnit;
-import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.web.ConfigException;
 import com.winterwell.web.FakeBrowser;
 
@@ -155,7 +153,7 @@ public class ESHttpClient implements Flushable {
 	private static synchronized void getThreads2() {
 		if (threads != null) return;
 		ESConfig esc = Dep.getWithDefault(ESConfig.class, new ESConfig());
-		int numThreads = Math.min(esc.numESThreads, 1);
+		int numThreads = Math.max(esc.numESThreads, 1);
 		Log.d("ES", "make thread pool: "+numThreads);
 		threads = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(numThreads));
 	}
@@ -208,7 +206,7 @@ public class ESHttpClient implements Flushable {
 				return r;
 			} catch(Throwable ex) {
 				// This shouldn't generate errors -- but if it does, don't let them just get lost!
-				Log.e("ES", ex);
+				Log.e("ES."+req, ex);
 				throw Utils.runtime(ex);
 			}
 		}			

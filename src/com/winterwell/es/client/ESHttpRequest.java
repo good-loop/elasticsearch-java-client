@@ -377,7 +377,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		final String threadName = Thread.currentThread().getName();
 		Thread.currentThread().setName("ESHttpClient: "+this);	
 		String curl = "";
-		Time start = new Time();
+//		Time start = new Time();
 		try {
 			// random load balancing (if we have multiple servers setup)
 			String server = Utils.getRandomMember(esjc.servers);
@@ -433,20 +433,20 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		} catch(Throwable ex) {
 			throw wrapError(ex, this);
 		} finally {
-			// Debug Dec 2021 - delete when fixed
-			Dt dt = start.dt(new Time());
-			if (TUnit.MINUTE.dt.isShorterThan(dt)) {
-				Log.w("ESHttpRequest", "slow dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
-				try {
-					File debugFile = new File("temp",getClass().getSimpleName()+".slow."+Utils.getRandom().nextInt(100)+".curl");
-					debugFile.getParentFile().mkdirs();
-					FileUtils.write(debugFile, curl);
-				} catch (Throwable bleurgh) {
-					Log.w("ESJC.debug.swallow", bleurgh);
-				}
-			} else {
-				Log.w("ESHttpRequest", "OK dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
-			}
+//			// Debug Dec 2021 - delete when fixed
+//			Dt dt = start.dt(new Time());
+//			if (TUnit.MINUTE.dt.isShorterThan(dt)) {
+//				Log.w("ESHttpRequest", "slow dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
+//				try {
+//					File debugFile = new File("temp",getClass().getSimpleName()+".slow."+Utils.getRandom().nextInt(100)+".curl");
+//					debugFile.getParentFile().mkdirs();
+//					FileUtils.write(debugFile, curl);
+//				} catch (Throwable bleurgh) {
+//					Log.w("ESJC.debug.swallow", bleurgh);
+//				}
+//			} else {
+//				Log.w("ESHttpRequest", "OK dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
+//			}
 			Thread.currentThread().setName(threadName);
 		}
 	}

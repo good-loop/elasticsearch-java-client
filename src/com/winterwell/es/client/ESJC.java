@@ -19,11 +19,4 @@ public final class ESJC extends ESHttpClient {
 		super(esc);
 	}
 
-	/**
-	 * A debug tool
-	 * @param args
-	 */
-	public static void main(String[] args) {
-		
-	}
 }
