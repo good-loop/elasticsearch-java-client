@@ -23,6 +23,7 @@ import com.winterwell.gson.JsonParser;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.log.Log;
+import com.winterwell.utils.time.StopWatch;
 import com.winterwell.utils.time.TUnit;
 import com.winterwell.web.ConfigException;
 import com.winterwell.web.FakeBrowser;
@@ -137,7 +138,16 @@ public class ESHttpClient implements Flushable {
 	 * @return
 	 */
 	ListenableFuture<ESHttpResponse> executeThreaded(final ESHttpRequest req) {
-		CallES call = new CallES(req);
+		CallES call;
+		
+		// HACK marker classes for VisualVM - dec 2021 debug OOM - delete when fixed
+		if (req instanceof IndexRequest) {
+			call = new IndexCallES(req);
+		} else if (req instanceof UpdateRequest) {
+			call = new UpdateCallES(req);
+		}
+		else call = new CallES(req);
+		
 		ListenableFuture<ESHttpResponse> future = getThreads().submit(call);
 		return future;
 	}
@@ -187,17 +197,20 @@ public class ESHttpClient implements Flushable {
 		
 		@Override
 		public ESHttpResponse call() throws Exception {
+			StopWatch sw = new StopWatch();
+			int tries=0;
 			try {
+				Log.d(getClass().getSimpleName(), "Start ES request...");
 				Thread.currentThread().setName("ESHttpClient (threaded): "+req);				
 				assert req.retries+1 >= 1;
 				ESHttpResponse r = null;
-				for(int t=0; t<req.retries+1; t++) {
+				for(; tries<req.retries+1; tries++) {
 					r = req.doExecute(ESHttpClient.this);
 					// success?
 					if (r.getError()==null) return r;
 					// pause before a retry to allow whatever the problem was to clear
 					// but first retry is near instant
-					Utils.sleep(5 + t*t*1000);
+					Utils.sleep(5 + tries*tries*1000);
 				}
 				// fail
 				if (trace!=null) {				
@@ -208,9 +221,34 @@ public class ESHttpClient implements Flushable {
 				// This shouldn't generate errors -- but if it does, don't let them just get lost!
 				Log.e("ES."+req, ex);
 				throw Utils.runtime(ex);
+			} finally {
+				Log.d(getClass().getSimpleName(), "...end ES request "+sw.getTime()+" tries: "+tries);
 			}
 		}			
 	}	
+	/**
+	 * HACK a marker for index-new-doc calls so we can see them in VisualVM
+	 * @author daniel
+	 */
+	final class IndexCallES extends CallES {
+
+		IndexCallES(ESHttpRequest req) {
+			super(req);
+		}
+		
+	}
+
+	/**
+	 * HACK a marker for index-new-doc calls so we can see them in VisualVM
+	 * @author daniel
+	 */
+	final class UpdateCallES extends CallES {
+
+		UpdateCallES(ESHttpRequest req) {
+			super(req);
+		}
+		
+	}
 
 	@Override
 	public String toString() {
