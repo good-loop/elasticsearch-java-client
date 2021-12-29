@@ -22,7 +22,7 @@ import com.winterwell.web.data.XId;
 /**
  * Make Painless scripts
  * @author daniel
- * @testedby  PainlessScriptBuilderTest}
+ * @testedby  PainlessScriptBuilderTest
  * 
  */
 public class PainlessScriptBuilder {
@@ -91,7 +91,7 @@ public class PainlessScriptBuilder {
 	}
 
 	private void fromJsonPatchOps2(StringBuilder sb) {		
-		sb.append("Map e=ctx._source;\n");
+		sb.append("Map e=ctx._source; ");
 		for(JsonPatchOp op : diffs) {
 			appendOp(sb, op);
 		}			
@@ -173,13 +173,13 @@ public class PainlessScriptBuilder {
 			// get() or put() NB: this cannot be an array 
 			if (i==bits.length-1 && vs!=null) {
 				sb.append("put(");
-				sb.append(StrUtils.convertToJavaString(bit));
+				sb.append(convertToPainlessString(bit));
 				sb.append(','); sb.append(vs);
 				sb.append(")");
 				return; // done
 			} else {
 				sb.append("get(");
-				sb.append(StrUtils.convertToJavaString(bit));
+				sb.append(convertToPainlessString(bit));
 				sb.append(").");
 			}
 		}
@@ -191,10 +191,15 @@ public class PainlessScriptBuilder {
 		sb.append(vs);
 	}
 
-/**
- * @param v
- * @return v for Painless - possibly adding it to params
- */
+	static String convertToPainlessString(String txt) {
+		String jtext = '"'+StrUtils.escape(txt, "\"\\", '\\')+'"';
+		return jtext;
+	}
+
+	/**
+	 * @param v
+	 * @return v for Painless - possibly adding it to params
+	 */
 	private String encodeValue(Object v) {
 		if (v instanceof Collection || v.getClass().isArray() || v instanceof Map) {
 			// shove into params
@@ -202,13 +207,13 @@ public class PainlessScriptBuilder {
 			return "params."+pid;
 		}		
 		if (v instanceof String) {
-			return StrUtils.convertToJavaString((String) v);
+			return convertToPainlessString((String) v);
 		}
 		if (v instanceof Time) {
-			return StrUtils.convertToJavaString(((Time)v).toISOString()); 
+			return convertToPainlessString(((Time)v).toISOString()); 
 		}
 		if (v instanceof XId) {
-			return StrUtils.convertToJavaString(v.toString());
+			return convertToPainlessString(v.toString());
 		} else {
 			// just number, boolean I think??
 			return v.toString();
@@ -275,11 +280,11 @@ public class PainlessScriptBuilder {
 			
 			String vs;
 			if (v instanceof String) {
-				vs = StrUtils.convertToJavaString((String) v);
+				vs = convertToPainlessString((String) v);
 			} else if (v instanceof Time) {
 				vs = '"'+((Time)v).toISOString()+'"'; 
 			} else if (v instanceof XId) {
-				vs = StrUtils.convertToJavaString(v.toString());
+				vs = convertToPainlessString(v.toString());
 			} else {
 				// just number, boolean I think??
 				vs = v.toString();

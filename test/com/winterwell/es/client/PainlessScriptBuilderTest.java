@@ -21,6 +21,8 @@ import com.winterwell.utils.web.JsonPatchOp;
 import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.utils.web.WebUtils2;
 
+import junit.framework.Assert;
+
 public class PainlessScriptBuilderTest extends ESTest  {
 
 
@@ -68,6 +70,59 @@ public class PainlessScriptBuilderTest extends ESTest  {
 	}
 	
 
+	
+
+	@Test
+	public void testLineBreaks() {
+		String nl = String.valueOf((char)0x0a);
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		// make initial object
+		ESPath path = new ESPath("test", "testLineBreaks");
+		
+//		Map<String, Object> before = esjc.get(path);
+//		String btext = (String) before.get("mytext");
+		
+		String json = "[{\"op\":\"replace\",\"path\":\"/mytext\",\"value\":\"alice\nbob\"}]";
+		List diffs = new Gson().fromJson(json);
+		List<JsonPatchOp> diffsJPO = Containers.apply(diffs, diff -> new JsonPatchOp((Map)diff));
+		Printer.out(Printer.toString(diffsJPO,"\n"));
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffsJPO);
+		String script = psb.getScript();
+		Map params = psb.getParams();
+		System.out.println(script);
+		System.out.println(params);
+		
+		// does it run?
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("sheets", Arrays.asList(
+					new ArrayMap(
+						"text", ""
+					)
+			)))
+			.setRefresh("true")
+			.setDebug(true)
+			.get();
+		
+		// update!
+		try {
+			UpdateRequest up = esjc.prepareUpdate(path);
+			up.setRefresh(KRefresh.TRUE);
+			up.setScript(psb);
+			up.setDebug(true);
+			IESResponse resp = up.get();
+			resp.check();
+			System.out.println(resp.getJson());
+		} catch(ESScriptException.OutOfBoundsException ess) {
+			System.out.println(ess);
+		}
+		
+		Map<String, Object> after = esjc.get(path);
+		String text = (String) after.get("mytext");
+		org.junit.Assert.assertEquals(text, "alice\nbob");
+	}
+	
 	
 
 	@Test
