@@ -310,9 +310,17 @@ IHasJson
 		check();
 		Map<String, Object> jobj = getJsonMap();
 		List<Map> hits = (List<Map>) ((Map)jobj.get("hits")).get("hits");
-		List<ESHit<X>> results = Containers.apply(hits, 
-				map -> gson().convert(map, ESHit.class).setType(type)
-			);
+		final Gson _gson = gson();
+		List<ESHit<X>> results = new ArrayList();
+		for (Map hit : hits) {
+			try { // avoid one bad result breaking the list 
+				ESHit<X> eshit = _gson.convert(hit, ESHit.class);
+				eshit.setType(type);
+				results.add(eshit);				
+			} catch(Throwable ex) {
+				Log.e("ES.gson", "id:"+hit.get("id")+" "+type+" "+hit+" "+ex);
+			}
+		}
 		return results;
 	}
 
