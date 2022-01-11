@@ -303,7 +303,8 @@ IHasJson
 	/**
 	 * {@inheritDoc}
 	 * 
-	 * Uses {@link JThing} for the convertor.
+	 * Uses {@link JThing} for the convertor. 
+	 * Warning: This will swallow conversion errors, to avoid one badly formatted result breaking the whole list.
 	 */
 	@Override
 	public <X> List<ESHit<X>> getHits(Class<? extends X> type) {
