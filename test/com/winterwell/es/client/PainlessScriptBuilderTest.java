@@ -314,6 +314,44 @@ public class PainlessScriptBuilderTest extends ESTest  {
 	}
 
 
+//	@Test
+	public void TODOtestAddToEmpty() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+
+		List<JsonPatchOp> diffs = Arrays.asList(new JsonPatchOp(new ArrayMap(
+		
+				)));
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		Map<String, Object> jsonObject = new ArrayMap(
+				"a", new String[] {}
+		);
+		psb.setJsonObject(jsonObject);
+		String script = psb.getScript();
+		Map params = psb.getParams();
+		System.out.println(script);
+		System.out.println(params);
+		
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		
+		ESPath path = new ESPath("test", "thingy", "testCallES");
+		
+		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
+		
+		esjc.prepareIndex(path).setBodyDoc(new ArrayMap("b", "Bee"))
+			.setRefresh("true")
+			.get();
+		
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+	}
+
+
 	@Test
 	public void testCallES_addToList() {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
