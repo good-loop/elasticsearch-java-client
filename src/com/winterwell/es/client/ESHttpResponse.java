@@ -10,6 +10,7 @@ import com.winterwell.es.fail.ESException;
 import com.winterwell.gson.Gson;
 import com.winterwell.gson.GsonBuilder;
 import com.winterwell.utils.Dep;
+import com.winterwell.utils.Printer;
 import com.winterwell.utils.StrUtils;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.Containers;
@@ -319,7 +320,8 @@ IHasJson
 				eshit.setType(type);
 				results.add(eshit);				
 			} catch(Throwable ex) {
-				Log.e("ES.gson", "id:"+hit.get("id")+" "+type+" "+hit+" "+ex);
+				Log.e("ES.gson", "id:"+hit.get("_id")+" index:"+hit.get("_index")+" type:"+type
+						+" "+Printer.toString(ex, true)+" "+hit);
 			}
 		}
 		return results;
