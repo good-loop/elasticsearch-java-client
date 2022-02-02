@@ -7,6 +7,7 @@ import java.util.Set;
 
 import com.winterwell.es.client.ESHttpClient;
 import com.winterwell.es.client.IESResponse;
+import com.winterwell.utils.web.SimpleJson;
 
 
 /**
@@ -108,6 +109,22 @@ public class IndicesAdminClient {
 		Map<String, Object> jobj = resp.getParsedJson();
 		Set<String> indices = jobj.keySet();
 		return new ArrayList(indices);
+	}
+
+	public GetMappingRequest prepareGetMapping(String idx) {
+		return new GetMappingRequest(hClient, idx);
+	}
+
+	/**
+	 * Get the mapping for this index. A convenience for using {@link #prepareGetMapping(String)}
+	 * @param idx
+	 * @return null if there is no mapping yet
+	 */
+	public Map getMapping(String idx) {
+		GetMappingRequest gm = prepareGetMapping(idx);
+		Map<String, Object> jobj = gm.get().getParsedJson();
+		Map mapping = SimpleJson.get(jobj, idx, "mappings", "properties");
+		return mapping;
 	}
     
 

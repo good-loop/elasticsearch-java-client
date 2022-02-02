@@ -15,7 +15,7 @@ public class SearchSettingsRequestTest extends ESTest {
 	
 //	@Test TODO
 	public void testSearchSettingsShow() {
-		String idx = new PutMappingRequestBuilderTest().testPutMappingRequestBuilder();
+		String idx = new PutMappingRequestTest().makeRandomIndexWithMapping();
 		ESHttpClient esjc = getESJC();		
 		SearchSettingsRequest ssr = new SearchSettingsRequest(esjc, idx);
 		IESResponse r = ssr.get().check();
