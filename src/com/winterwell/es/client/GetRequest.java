@@ -1,5 +1,6 @@
 package com.winterwell.es.client;
 
+import com.winterwell.es.fail.ESException;
 import com.winterwell.utils.StrUtils;
 
 /**
@@ -16,6 +17,13 @@ public class GetRequest extends ESHttpRequest<GetRequest,GetResponse> {
 		setType("_doc"); // the new ESv7 omni-type
 	}		
 	
+	@Override
+	public GetRequest setIndices(String... indices) {
+		if (indices.length != 1) {
+			throw new ESException("A get request must have one and only one index: "+StrUtils.str(indices));
+		}
+		return super.setIndices(indices);
+	}
 
 	/**
 	 * @param excluded Can use wildcards, e.g. "*.bloat"
