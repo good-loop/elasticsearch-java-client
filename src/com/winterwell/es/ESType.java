@@ -140,6 +140,11 @@ public class ESType extends LinkedHashMap<String,Object> {
 		return super.put(key, value);
 	}
 	
+	/**
+	 * Use for Time or Date. Within ES, this will be stored internally as a long (efficient)
+	 * but returned to the user as a String timestamp (readable).
+	 * @return
+	 */
 	public ESType date() {
 		put("type", "date");
 		return this;
