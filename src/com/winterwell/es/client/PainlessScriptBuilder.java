@@ -214,10 +214,12 @@ public class PainlessScriptBuilder {
 		}
 		if (v instanceof XId) {
 			return convertToPainlessString(v.toString());
-		} else {
-			// just number, boolean I think??
-			return v.toString();
 		}
+		if (v instanceof Long) {
+			return v.toString()+"L";
+		}
+		// just number, boolean I think??
+		return v.toString();		
 	}
 
 	/**
