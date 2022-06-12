@@ -43,7 +43,7 @@ public class ESQueryBuilders {
 	/**
 	 * Common code for MUST and SHOULD boolean queries
 	 */
-	public static ESQueryBuilder mustOrShould(String operator, Object... queries) {
+	static ESQueryBuilder mustOrShould(String operator, Object... queries) {
 		// filter out nulls
 		List queryList = Containers.filterNulls(Arrays.asList(queries));
 		if (queryList.isEmpty()) {

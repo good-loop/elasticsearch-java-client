@@ -234,6 +234,15 @@ public class ESType extends LinkedHashMap<String,Object> {
 		return index(false);
 	}
 
+	/**
+	 * @deprecated Status: NOT done yet!
+	 * 
+	 * ?? convenienct support for https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-source-field.html#include-exclude
+	 */
+	public ESType excludeFromSource() {
+		return this;
+	}
+	
 	public ESType() {
 	}
 	
