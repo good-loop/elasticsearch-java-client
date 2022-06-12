@@ -41,12 +41,9 @@ public class ESQueryBuilders {
 	}
 	
 	/**
-	 * Combine several ES queries via bool.must (i.e. AND).
-	 * @param queries Can be Maps, QueryBuilder objects, or ESQueryBuilder objects. Can contain nulls.
-	 * If there is a single non-null query, the same query will be returned (i.e. no superfluous bool wrapper is added).
-	 * @return and all the input queries. null if all inputs were null.
+	 * Common code for MUST and SHOULD boolean queries
 	 */
-	public static ESQueryBuilder must(Object... queries) {
+	public static ESQueryBuilder mustOrShould(String operator, Object... queries) {
 		// filter out nulls
 		List queryList = Containers.filterNulls(Arrays.asList(queries));
 		if (queryList.isEmpty()) {
@@ -55,15 +52,35 @@ public class ESQueryBuilders {
 		// standardise
 		List<ESQueryBuilder> esqs = Containers.apply(queryList, ESQueryBuilder::make);
 		// just one?
-		if (queryList.size()==1) {
+		if (queryList.size() == 1) {
 			return esqs.get(0);
 		}
 		// combine
 		List<Map> maps = Containers.apply(esqs, esq -> esq.toJson2());
-		Map must = new ArrayMap("bool", new ArrayMap("must", maps));
+		Map must = new ArrayMap("bool", new ArrayMap(operator, maps));
 		return new ESQueryBuilder(must);
 	}
-
+	
+	/**
+	 * Combine several ES queries via bool.must (i.e. AND).
+	 * @param queries Can be Maps, QueryBuilder objects, or ESQueryBuilder objects. Can contain nulls.
+	 * If there is a single non-null query, the same query will be returned (i.e. no superfluous bool wrapper is added).
+	 * @return and all the input queries. null if all inputs were null.
+	 */
+	public static ESQueryBuilder must(Object... queries) {
+		return mustOrShould("must", queries);
+	}
+	
+	/**
+	 * Combine several ES queries via bool.should (i.e. OR).
+	 * @param queries Can be Maps, QueryBuilder objects, or ESQueryBuilder objects. Can contain nulls.
+	 * If there is a single non-null query, the same query will be returned (i.e. no superfluous bool wrapper is added).
+	 * @return and all the input queries. null if all inputs were null.
+	 */
+	public static ESQueryBuilder should(Object... queries) {
+		return mustOrShould("should", queries);
+	}
+	
 	/**
 	 * Find exact term matches. 
 	 * 
@@ -77,7 +94,7 @@ public class ESQueryBuilders {
 	public static ESQueryBuilder termQuery(String field, Object value) {
 		return termQuery(field, value, null);
 	}
-
+	
 	/**
 	 * Find exact term matches.
 	 *
