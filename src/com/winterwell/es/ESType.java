@@ -235,9 +235,9 @@ public class ESType extends LinkedHashMap<String,Object> {
 	}
 
 	/**
-	 * @deprecated Status: NOT done yet!
+	 * @deprecated Status: not ready yet! Needs code in AppUtils to turn this into _source exclude 
 	 * 
-	 * ?? convenienct support for https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-source-field.html#include-exclude
+	 * Convenient support for https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-source-field.html#include-exclude
 	 */
 	public ESType excludeFromSource() {
 		return this;
