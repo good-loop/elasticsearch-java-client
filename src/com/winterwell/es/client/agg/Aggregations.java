@@ -39,14 +39,17 @@ public class Aggregations {
 	 * @param interval e.g. day / month / hour
 	 * @return
 	 */
-	public static Aggregation dateHistogram(String name, String field, Dt interval) {
-		// TODO properly implement https://www.elastic.co/guide/en/elasticsearch/reference/7.0/search-aggregations-bucket-datehistogram-aggregation.html
-		String _interval = interval.getUnit().toString().toLowerCase();
-		if (interval.getValue() != 1.0) {
-			_interval = ((int)interval.getValue())+_interval; // FIXME do fractions work?!
-		}
-		// TODO s/interval/calendar_interval or fixed_interval/
-		return new Aggregation(name, "date_histogram", field).put("interval", _interval);
+	public static Aggregation dateHistogram(String name, String field, Dt interval) {		
+		// if you don’t specify a time zone, UTC is used. <-- OK
+		Aggregation agg = new Aggregation(name, "date_histogram", field);		
+		if (interval.getValue() == 1.0) { 
+			// minute, hours, day, week, month, quarter, year are all supported
+			String _interval = interval.getUnit().toString().toLowerCase();
+			agg.put("calendar_interval", _interval);	
+		} else {
+			agg.put("fixed_interval", (interval.getMillisecs()/1000)+"s");
+		}		
+		return agg;
 	}
 
 	/**
