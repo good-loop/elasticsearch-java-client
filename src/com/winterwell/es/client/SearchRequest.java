@@ -241,5 +241,21 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		Number n = (Number) params.get("size");
 		return n==null? null : n.intValue();
 	}
+
+	/**
+	 * e.g. see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-datehistogram-aggregation.html#date-histogram-aggregate-scripts
+	 * @param runtimeField
+	 * @param fieldDef {script, type}
+	 * @return
+	 */
+	public SearchRequest addRuntimeMapping(String runtimeField, Map fieldDef) {
+		Map sorts = (Map) body().get("runtime_mappings");
+		if (sorts==null) {
+			sorts = new ArrayMap();
+			body.put("runtime_mappings", sorts);
+		}
+		sorts.put(runtimeField, fieldDef);
+		return this;
+	}
 	
 }
