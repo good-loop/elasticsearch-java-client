@@ -25,6 +25,11 @@ public class ESQueryBuilders {
 	public static final String UNSET = "unset";
 
 	/**
+	 * Convenience for a shared value that indicates any value but not unset/undefined. This is NOT part of the ElasticSearch API itself.
+	 */
+	public static final String ANY = "any";
+	
+	/**
 	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-match-all-query.html
 	 * @return
 	 */
