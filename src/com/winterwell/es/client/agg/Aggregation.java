@@ -35,7 +35,7 @@ public class Aggregation implements IHasJson {
 	/**
 	 * the type props
 	 */
-	private final ArrayMap props = new ArrayMap();	
+	final ArrayMap props = new ArrayMap();	
 	
 	/**
 	 * The missing parameter defines how documents that are missing a value should be treated. 

@@ -155,5 +155,20 @@ public class Aggregations {
 		}
 		agg.put("ranges", ranges);
 		return agg;
+	}
+
+	/**
+	 * @deprecated For ES v7.10 and below -- before runtime_mappings
+	 * @param name
+	 * @param source
+	 * @return
+	 */
+	public static Aggregation termsByScript(String name, String source) {
+		Aggregation leaf = new Aggregation(name, "terms", null);
+		leaf.props.put("script", new ArrayMap(
+	          "lang", "painless",
+	          "source", source // eg "doc['date'].value.dayOfWeekEnum.value"
+	          )); 
+		return leaf;
 	}	
 }
