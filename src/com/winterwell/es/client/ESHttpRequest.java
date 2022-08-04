@@ -326,7 +326,9 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 			url.append("/"+WebUtils.urlEncode(type));
 		}
 		
-		if (id!=null) url.append("/"+WebUtils.urlEncode(id));
+		if (id!=null) {
+			url.append("/"+WebUtils.urlEncode(id));
+		}
 		if (endpoint!=null) {
 			// NB: Only a few requests, such as get, don't need an endpoint
 			url.append("/"+endpoint);		
