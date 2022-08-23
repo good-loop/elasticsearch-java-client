@@ -132,6 +132,10 @@ public class ESHttpClient implements Flushable {
 		return new AdminClient(this);
 	}
 	
+	public TransformClient transform() {
+		return new TransformClient(this);
+	}
+	
 	/**
 	 * Use a thread-pool to call async -- immediate response, future result.
 	 * @param req
@@ -397,23 +401,12 @@ public class ESHttpClient implements Flushable {
 	public void flush() {
 		// what can we do to make sure all the CallES have been submitted??
 	}
-	
-	public TransformRequest prepareTransformPreview() {
-		return new TransformRequest(this);
-	}
 
-	public TransformRequest prepareTransform(String transform_job) {
-		return new TransformRequest(this, transform_job, "PUT");
-	}
-	
-	public TransformRequest prepareTransformStart(String transform_job) {
-		return new TransformRequest(this, transform_job+"/_start", "POST");
-	}
-	
-	public TransformRequest prepareTransformStop(String transform_job) {
-		return new TransformRequest(this, transform_job+"/_stop", "POST");
-	}
-	
+	/**
+	 * Delete a transform job
+	 * @param transform_job
+	 * @return
+	 */
 	public TransformRequest prepareTransformDelete(String transform_job) {
 		return new TransformRequest(this, transform_job, "DELETE");
 	}

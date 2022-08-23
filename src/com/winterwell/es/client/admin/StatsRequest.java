@@ -12,9 +12,10 @@ import com.winterwell.es.client.ESHttpResponse;
 public class StatsRequest extends ESHttpRequest<StatsRequest,StatsResponse> {
 
 	public StatsRequest(ESHttpClient hClient) {
-		super(hClient, null);
+		super(hClient, "_stats");
 //		method = "HEAD";
-		setIndex("_stats");
+//		endpoint = "_stats";
+//		setIndex("_stats");
 	}
 
 	@Override

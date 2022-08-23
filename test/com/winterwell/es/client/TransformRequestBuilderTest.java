@@ -76,7 +76,7 @@ public class TransformRequestBuilderTest {
 		Dep.setIfAbsent(ESConfig.class, new ESConfig());
 		if ( ! Dep.has(ESHttpClient.class)) Dep.setSupplier(ESHttpClient.class, false, ESHttpClient::new);
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
-		TransformRequest trb = esc.prepareTransformPreview();
+		TransformRequest trb = esc.transform().prepareTransformPreview();
 		
 		// specify some terms that we want to keep
 		ArrayList<String> terms = new ArrayList<String>();
@@ -102,7 +102,7 @@ public class TransformRequestBuilderTest {
 		if ( ! Dep.has(ESHttpClient.class)) Dep.setSupplier(ESHttpClient.class, false, ESHttpClient::new);
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
 		
-		TransformRequest trb = esc.prepareTransform("transform_testjob"); //transform_testjob is the job ID
+		TransformRequest trb = esc.transform().prepareTransform("transform_testjob"); //transform_testjob is the job ID
 		
 		// specify some terms that we want to keep
 		ArrayList<String> terms = new ArrayList<String>();
@@ -119,14 +119,14 @@ public class TransformRequestBuilderTest {
 		assert response.isAcknowledged();
 		
 		// start transform job
-		TransformRequest trb2 = esc.prepareTransformStart("transform_testjob"); 
+		TransformRequest trb2 = esc.transform().prepareTransformStart("transform_testjob"); 
 		trb2.setDebug(true);
 		IESResponse response2 = trb2.get();
 		assert response2.isAcknowledged();
 		
 		// stop transform job
 		Utils.sleep(2000);
-		TransformRequest trb3 = esc.prepareTransformStop("transform_testjob"); 
+		TransformRequest trb3 = esc.transform().prepareTransformStop("transform_testjob"); 
 		trb3.setDebug(true);
 		IESResponse response3 = trb3.get();
 		assert response3.isAcknowledged();
@@ -147,7 +147,7 @@ public class TransformRequestBuilderTest {
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
 		
 		String tid = "transform_query_testjob";
-		TransformRequest trb = esc.prepareTransform(tid);
+		TransformRequest trb = esc.transform().prepareTransform(tid);
 				
 		// specify some terms that we want to keep
 		ArrayList<String> terms = new ArrayList<String>();
@@ -172,14 +172,14 @@ public class TransformRequestBuilderTest {
 		assert response.isAcknowledged();
 		
 		// start transform job
-		TransformRequest trb2 = esc.prepareTransformStart(tid); 
+		TransformRequest trb2 = esc.transform().prepareTransformStart(tid); 
 		trb2.setDebug(true);
 		IESResponse response2 = trb2.get();
 		assert response2.isAcknowledged();
 		
 		// stop transform job
 		Utils.sleep(2000);
-		TransformRequest trb3 = esc.prepareTransformStop(tid); 
+		TransformRequest trb3 = esc.transform().prepareTransformStop(tid); 
 		trb3.setDebug(true);
 		IESResponse response3 = trb3.get();
 		assert response3.isAcknowledged();

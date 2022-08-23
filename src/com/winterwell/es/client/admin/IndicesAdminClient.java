@@ -11,9 +11,11 @@ import com.winterwell.utils.web.SimpleJson;
 
 
 /**
+ * 
+ * @testedby {@link IndicesAdminClientTest}
  * @see org.elasticsearch.client.IndicesAdminClient
  * @author daniel
- *
+ * 
  */
 public class IndicesAdminClient {
 
@@ -25,6 +27,10 @@ public class IndicesAdminClient {
 		// /_stats/store,docs,indexing
 	}
 
+	public StatsRequest stats(String index) {
+		return new StatsRequest(hClient).setIndex(index);
+	}
+	
     /**
      * Deletes an index based on the index name.
      *

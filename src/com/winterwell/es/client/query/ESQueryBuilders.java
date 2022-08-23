@@ -147,6 +147,7 @@ public class ESQueryBuilders {
 	}
 	
 	/**
+	 * Includes upper and lower
 	 * @param field
 	 * @param start NB: older than WELL_OLD=1900 is ignored
 	 * @param end NB: beyond WELL_FUTURE=3000AD is ignored
