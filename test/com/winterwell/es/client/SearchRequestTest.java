@@ -82,6 +82,7 @@ public class SearchRequestTest extends ESTest  {
 		String index = "datalog.gl"; //BulkRequestBuilderTest.INDEX;
 		// now search
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
+		esc.debug = true;
 		Dt keep_alive = new Dt(5, TUnit.MINUTE);
 		String pit = esc.getPointInTime(index, keep_alive);
 		SearchRequest s = esc.prepareSearch(index);
@@ -109,6 +110,8 @@ public class SearchRequestTest extends ESTest  {
 		List<Map> hits2 = sr2.getHits();		
 		assert Collections.disjoint(hits, hits2) : hits.retainAll(hits2);
 		assert hits2.size() > 0 : hits2.size();
+				
+		esc.closePointInTime(sr2.getPointInTime());
 	}
 	
 

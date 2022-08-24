@@ -414,6 +414,12 @@ public class ESHttpClient implements Flushable {
 		return new TransformRequest(this, transform_job, "DELETE");
 	}
 
+	/**
+	 * See {@link SearchRequest#setPointInTime(String, Dt)}
+	 * @param index
+	 * @param keep_alive
+	 * @return
+	 */
 	public String getPointInTime(String index, Dt keep_alive) {
 		String ka = ESUtils.dtToString(keep_alive);
 		ESHttpRequest r = new ESHttpRequest<>(this, "_pit");
@@ -427,6 +433,20 @@ public class ESHttpClient implements Flushable {
 			throw new FailureException();
 		}
 		return pit;
+	}
+
+	/**
+	 * When a search with a PIT is done, best practice is to close the PIT to release server resources.
+	 * @param pointInTime
+	 */
+	public void closePointInTime(String pointInTime) {
+		ESHttpRequest r = new ESHttpRequest<>(this, "_pit");
+		r.setIndices();
+		r.method = "DELETE";
+		r.setDebug(debug);
+		r.body().put("id", pointInTime);
+		IESResponse response = r.get().check();
+		String json = response.getJson();
 	}
 	
 }
