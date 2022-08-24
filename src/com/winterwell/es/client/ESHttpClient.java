@@ -12,6 +12,7 @@ import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.winterwell.es.ESPath;
+import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.admin.IndicesAdminClient;
 import com.winterwell.es.client.admin.StatsRequest;
 import com.winterwell.es.fail.ESAliasException;
@@ -21,8 +22,10 @@ import com.winterwell.gson.JsonElement;
 import com.winterwell.gson.JsonObject;
 import com.winterwell.gson.JsonParser;
 import com.winterwell.utils.Dep;
+import com.winterwell.utils.FailureException;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.log.Log;
+import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.StopWatch;
 import com.winterwell.utils.time.TUnit;
 import com.winterwell.web.ConfigException;
@@ -409,6 +412,41 @@ public class ESHttpClient implements Flushable {
 	 */
 	public TransformRequest prepareTransformDelete(String transform_job) {
 		return new TransformRequest(this, transform_job, "DELETE");
+	}
+
+	/**
+	 * See {@link SearchRequest#setPointInTime(String, Dt)}
+	 * @param index
+	 * @param keep_alive
+	 * @return
+	 */
+	public String getPointInTime(String index, Dt keep_alive) {
+		String ka = ESUtils.dtToString(keep_alive);
+		ESHttpRequest r = new ESHttpRequest<>(this, "_pit");
+		r.method = "POST";
+		r.setDebug(debug);
+		r.setIndex(index);
+		r.getParams().put("keep_alive", ka);
+		IESResponse response = r.get().check();
+		String pit = (String) response.getParsedJson().get("id");
+		if (Utils.isBlank(pit)) {
+			throw new FailureException();
+		}
+		return pit;
+	}
+
+	/**
+	 * When a search with a PIT is done, best practice is to close the PIT to release server resources.
+	 * @param pointInTime
+	 */
+	public void closePointInTime(String pointInTime) {
+		ESHttpRequest r = new ESHttpRequest<>(this, "_pit");
+		r.setIndices();
+		r.method = "DELETE";
+		r.setDebug(debug);
+		r.body().put("id", pointInTime);
+		IESResponse response = r.get().check();
+		String json = response.getJson();
 	}
 	
 }

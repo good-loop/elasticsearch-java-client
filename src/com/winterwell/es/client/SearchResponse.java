@@ -57,4 +57,8 @@ public interface SearchResponse extends IESResponse {
 
 	<X> List<ESHit<X>> getHits(Class<? extends X> type);
 
+	List getSearchAfter();
+
+	String getPointInTime();
+
 }

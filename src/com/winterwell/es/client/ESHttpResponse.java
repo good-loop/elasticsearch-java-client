@@ -16,6 +16,7 @@ import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.web.IHasJson;
+import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.web.ajax.JThing;
 
 /**
@@ -285,6 +286,28 @@ IHasJson
 		List<Map<String,Object>> hitsList = (List) hits.get("hits");
 		List results = Containers.apply(hitsList, hit -> hit.get("_source"));
 		return results;		
+	}
+	
+	@Override
+	public List getSearchAfter() {	
+		if ( ! isSuccess()) throw error;
+		Map<String, Object> map = getJsonMap();
+		Map hits = (Map) map.get("hits");
+		List<Map<String,Object>> hitsList = (List) hits.get("hits");
+		if (hitsList.isEmpty()) {
+			return null;
+		}
+		Map<String, Object> last = Containers.last(hitsList);
+		List sa = SimpleJson.getList(last, "sort");
+		return sa;
+	}
+	
+	@Override
+	public String getPointInTime() {
+		if ( ! isSuccess()) throw error;
+		Map<String, Object> map = getJsonMap();
+		String pit = (String) map.get("pit_id");
+		return pit;	
 	}
 	
 	/**

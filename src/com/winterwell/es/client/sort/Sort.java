@@ -13,6 +13,13 @@ import com.winterwell.utils.web.IHasJson;
 public class Sort implements IHasJson {
 	
 
+	
+	/**
+	 * If using this you MUST use a point-in-time
+	 * see https://www.elastic.co/guide/en/elasticsearch/reference/8.3/paginate-search-results.html
+	 */
+	public static final Sort _SHARD_DOC = new Sort("_shard_doc", KSortOrder.desc); // desc or asc?? which is best for efficiency??
+
 	@Override
 	public String toString() {
 		return "Sort[" + field + " " + order + "]";

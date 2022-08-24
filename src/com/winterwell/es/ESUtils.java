@@ -11,6 +11,8 @@ import com.winterwell.gson.FlexiGson;
 import com.winterwell.utils.StrUtils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.containers.Containers;
+import com.winterwell.utils.time.Dt;
+import com.winterwell.utils.time.TUnit;
 
 import shadoworg.elasticsearch.common.xcontent.ToXContent;
 
@@ -81,6 +83,13 @@ public class ESUtils {
 			map.put((String)kv.get(k), (V) kv.get(v));
 		}
 		return map;
+	}
+
+	public static String dtToString(Dt keepAlive) {
+		// TODO better
+		double mins = keepAlive.convertTo(TUnit.MINUTE).getValue();
+		String s = ((int) mins)+"m";
+		return s;
 	}
 
 }
