@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.admin.SearchSettingsRequest;
 import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.agg.Aggregations;
@@ -256,6 +257,38 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		}
 		sorts.put(runtimeField, fieldDef);
 		return this;
+	}
+
+	/**
+	 * Gives more efficiency if paging.
+	 * See https://www.elastic.co/guide/en/elasticsearch/reference/8.3/paginate-search-results.html
+	 * @param b
+	 */
+	public void setTrackTotalHits(boolean b) {
+		body().put("track_total_hits", b);		
+	}
+
+	/**
+	 * This must be used with a sort.
+	 * 
+	 * See https://www.elastic.co/guide/en/elasticsearch/reference/8.3/paginate-search-results.html
+	 * @param sa the sort values from the last hist returned in the previous page of search results
+	 */
+	public void setSearchAfter(List sa) {
+		if (sa==null) { // odd, but OK
+			body().remove("search_after");
+			return;
+		}
+		body().put("search_after", sa);
+	}
+
+	public void setPointInTime(String pit, Dt keepAlive) {
+		setIndices(); // no index
+		String ka = ESUtils.dtToString(keepAlive);
+		body().put("pit", new ArrayMap(
+			"id", pit,
+			"keep_alive", ka
+		));
 	}
 	
 }
