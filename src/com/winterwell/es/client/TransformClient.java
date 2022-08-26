@@ -1,5 +1,11 @@
 package com.winterwell.es.client;
 
+/**
+ * If you run a 2nd transform with the same destination -- it will remove previous data. 
+ * 
+ * @author daniel
+ *
+ */
 public final class TransformClient {
 	
 	private final ESHttpClient esc;
