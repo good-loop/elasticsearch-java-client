@@ -52,6 +52,10 @@ public class BulkRequest extends ESHttpRequest<BulkRequest,BulkResponse> {
 
 	List<ESHttpRequest> actions = new ArrayList();
 	
+	public int size() {
+		return actions.size();
+	}
+	
 	public BulkRequest add(ESHttpRequest request) {
 		actions.add(request);		
 		if (request.indices==null) {
