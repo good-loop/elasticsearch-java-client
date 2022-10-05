@@ -1,5 +1,6 @@
 package com.winterwell.es.client;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -607,6 +608,47 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		// ...removed?
 		List nums = SimpleJson.getList(got, "nums");
 		assert Containers.same(nums, Arrays.asList("zero","one")) : nums;
+	}
+
+	
+
+	@Test
+	public void testSetNullInArray() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		brbt.testBulkIndex1();
+		ESHttpClient esjc = Dep.get(ESHttpClient.class);
+		
+		ESPath path = new ESPath(new String[]{"test"}, "testSetNullInArray");
+		
+		esjc.prepareDelete(path).setRefresh(KRefresh.TRUE).get();
+		
+		esjc.prepareIndex(path).setBodyDoc(
+				new ArrayMap("name", "my-test-null-in-array", "nums", new ArrayList())
+				)
+			.setRefresh("true")
+			.get();
+
+		// based on looking at jsonpatch output in .js
+		List<JsonPatchOp> diffs = Arrays.asList(
+			JsonPatchOp.remove("/nums/0")
+		);
+		PainlessScriptBuilder psb = PainlessScriptBuilder.fromJsonPatchOps(diffs);
+		Printer.out(psb.getScript());
+		
+		UpdateRequest up = esjc.prepareUpdate(path);
+		up.setRefresh(KRefresh.TRUE);
+		up.setScript(psb);
+		up.setDebug(true);
+		IESResponse resp = up.get();
+		resp.check();
+		System.out.println(resp.getJson());
+		
+		// get
+		Map<String, Object> got = esjc.get(path);
+		Printer.out(got);
+		// ...removed?
+		List nums = SimpleJson.getList(got, "nums");
+		assert nums==null || nums.isEmpty();
 	}
 
 	
