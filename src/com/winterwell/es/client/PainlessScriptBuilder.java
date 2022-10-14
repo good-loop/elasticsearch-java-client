@@ -128,6 +128,7 @@ public class PainlessScriptBuilder {
 	 * @param sb
 	 * @param path
 	 * @param vs Java encoded value, e.g. 1, "one", or myobj.subobj.myvalue
+	 * Does not include closing ";\n"
 	 */
 	private void appendOp2_path_set(StringBuilder sb, String path, String vs) {
 		assert path.length() > 1 : path;	
@@ -138,22 +139,22 @@ public class PainlessScriptBuilder {
 			StrUtils.pop(sb, 1); // remove e
 			StringBuilder target = new StringBuilder(e);
 			String path2 = path.substring(0, path.lastIndexOf('/'));
-			appendOp2_path_set(target, path2, null);
+			appendOp2_path_set(target, path2, null); // what does this do??
 			String i = bits[bits.length-1];
 			
 			// Array operation (add/remove index) or object operation (assign obj[key] = value)?
-			// 	...HACK add or remove?
-			if (vs==NULL_STRING) {
-				// If target key is within length of array, this is a "remove from array" operation
-				sb.append("if (("+target+".length ?: 0) > "+i+") "+target+".remove("+i+");");
-			} else { 
-				// If target key is beyond length of array, this is an "add to array" operation
-				int i2 = Integer.valueOf(i) + 1; // correct for zero-indexing
-				sb.append("if (("+target+".length ?: Integer.MAX_VALUE) < "+i2+") "+target+".add("+vs+");");
-			}
-			// `else` for either case of `if` above:
-			// If invalid index vs bounds for add/remove, or target is not an array, this is an "assign in object" operation
-			sb.append("else "+target+"."+i+"="+vs);
+			sb.append("if ("+target+"?.length != null) {\n");
+				if (NULL_STRING.equals(vs)) {
+					// If target key is within length of array, this is a "remove from array" operation
+					sb.append("	if ("+target+".length > "+i+") "+target+".remove("+i+");\n");
+					// else no-op if an array	
+				} else {
+					// If target key is beyond length of array, this is an "add to array" operation
+					int i2 = Integer.valueOf(i) + 1; // correct for zero-indexing
+					sb.append("	if ("+target+".length < "+i2+") "+target+".add("+vs+");\n");
+					sb.append("	else "+target+"."+i+"="+vs+";\n");		
+				}
+			sb.append("} else "+target+"."+i+"="+vs); // target is not an array, this is an "assign in object" operation
 			// NB: the put() code below is not needed as i does not need escaping
 			return;
 		}
