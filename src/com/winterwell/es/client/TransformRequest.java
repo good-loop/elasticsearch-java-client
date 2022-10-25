@@ -20,7 +20,7 @@ public class TransformRequest extends ESHttpRequest<TransformRequest, IESRespons
 		super(esHttpClient, "_transform/_preview");
 		setIndex(null); 
 		method = "POST";
-	}
+	}	
 	
 	/** called when creating and starting a transform job request 
 	 * 

@@ -83,6 +83,7 @@ public class IndicesAdminClient {
 	 * @return true if the index exists
 	 */
 	public boolean indexExists(String index) {
+		// NB it is normal for this to generate and swallow a 404
 		IESResponse ok = new IndicesExistsRequest(this).setIndex(index).get();
 		return ok.isSuccess();
 	}
