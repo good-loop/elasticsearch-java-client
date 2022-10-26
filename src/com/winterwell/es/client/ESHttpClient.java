@@ -6,7 +6,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadPoolExecutor;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListeningExecutorService;
@@ -172,7 +174,11 @@ public class ESHttpClient implements Flushable {
 		ESConfig esc = Dep.getWithDefault(ESConfig.class, new ESConfig());
 		int numThreads = Math.max(esc.numESThreads, 1);
 		Log.d("ES", "make thread pool: "+numThreads);
-		threads = MoreExecutors.listeningDecorator(Executors.newFixedThreadPool(numThreads));
+		ExecutorService tpool = Executors.newFixedThreadPool(numThreads);
+		if (tpool instanceof ThreadPoolExecutor) {
+			tpool = MoreExecutors.getExitingExecutorService((ThreadPoolExecutor) tpool); // use this for daemon threads to avoid staying alive
+		}
+		threads = MoreExecutors.listeningDecorator(tpool);
 	}
 
 
