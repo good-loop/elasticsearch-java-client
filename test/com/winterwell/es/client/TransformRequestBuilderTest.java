@@ -10,7 +10,7 @@ import com.winterwell.es.client.admin.CreateIndexRequest;
 import com.winterwell.es.client.admin.PutMappingRequest;
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.es.client.query.ESQueryBuilders;
-import com.winterwell.es.fail.ESIndexAlreadyExistsException;
+import com.winterwell.es.fail.ESAlreadyExistsException;
 import com.winterwell.gson.FlexiGson;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.Printer;
@@ -46,7 +46,7 @@ public class TransformRequestBuilderTest {
 			pm.setDebug(true);
 			IESResponse resp = pm.get().check();
 			Printer.out(resp.getJson());
-		} catch (ESIndexAlreadyExistsException ex) {
+		} catch (ESAlreadyExistsException ex) {
 			Printer.out("Index already exists, proceeding...");
 		}
 		

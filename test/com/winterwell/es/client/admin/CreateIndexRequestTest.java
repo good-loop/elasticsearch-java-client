@@ -9,7 +9,7 @@ import com.winterwell.es.client.ESHttpClient;
 import com.winterwell.es.client.IESResponse;
 import com.winterwell.es.client.IndexRequest;
 import com.winterwell.es.client.admin.CreateIndexRequest.Analyzer;
-import com.winterwell.es.fail.ESIndexAlreadyExistsException;
+import com.winterwell.es.fail.ESAlreadyExistsException;
 import com.winterwell.utils.Printer;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
@@ -105,7 +105,7 @@ public class CreateIndexRequestTest extends ESTest {
 			CreateIndexRequest cir2 = esc.admin().indices().prepareCreate(idx);
 			cir2.get().check();
 			assert false;
-		} catch(ESIndexAlreadyExistsException ex) {
+		} catch(ESAlreadyExistsException ex) {
 			Printer.out(ex);
 		}
 	}

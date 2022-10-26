@@ -13,7 +13,7 @@ import com.winterwell.es.client.suggest.Suggester;
 import com.winterwell.es.fail.ESAliasException;
 import com.winterwell.es.fail.ESDocNotFoundException;
 import com.winterwell.es.fail.ESException;
-import com.winterwell.es.fail.ESIndexAlreadyExistsException;
+import com.winterwell.es.fail.ESAlreadyExistsException;
 import com.winterwell.es.fail.ESIndexNotFoundException;
 import com.winterwell.es.fail.ESIndexReadOnlyException;
 import com.winterwell.es.fail.ESMapperParsingException;
@@ -545,7 +545,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 			}
 			// NB: type:index_already_exists_exception in ESv5, resouce_already_exists_exception in ESv7
 			if (msg.contains("already_exists_exception")) {
-				return new ESIndexAlreadyExistsException(msg);
+				return new ESAlreadyExistsException(msg);
 			}
 			if (msg.contains("script_exception")) {
 				if (msg.contains("index_out_of_bounds_exception")) {
