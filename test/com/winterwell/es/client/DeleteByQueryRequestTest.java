@@ -2,14 +2,12 @@ package com.winterwell.es.client;
 
 import org.junit.Test;
 
-import com.winterwell.es.ESPath;
 import com.winterwell.es.ESTest;
 import com.winterwell.es.client.admin.CreateIndexRequest;
 import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.Time;
-import com.winterwell.web.WebEx;
 
 public class DeleteByQueryRequestTest extends ESTest {
 

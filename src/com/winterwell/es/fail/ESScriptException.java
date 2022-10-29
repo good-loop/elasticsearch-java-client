@@ -1,6 +1,5 @@
 package com.winterwell.es.fail;
 
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.winterwell.utils.StrUtils;

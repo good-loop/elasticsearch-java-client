@@ -4,11 +4,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-import com.winterwell.es.ESType;
 import com.winterwell.es.client.ESHttpClient;
 import com.winterwell.es.client.ESHttpRequest;
 import com.winterwell.es.client.IESResponse;
-import com.winterwell.es.client.SearchRequest;
 import com.winterwell.utils.containers.ArrayMap;
 
 /**

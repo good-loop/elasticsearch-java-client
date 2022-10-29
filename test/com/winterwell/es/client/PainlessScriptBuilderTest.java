@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import org.eclipse.jetty.util.ajax.JSON;
 import org.junit.Test;
 
 import com.winterwell.datalog.DataLogEvent;
@@ -21,8 +20,6 @@ import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.web.JsonPatchOp;
 import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.utils.web.WebUtils2;
-
-import junit.framework.Assert;
 
 public class PainlessScriptBuilderTest extends ESTest  {
 

@@ -1,6 +1,5 @@
 package com.winterwell.es.client;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -9,11 +8,9 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.winterwell.es.ESTest;
-import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.es.client.sort.KSortOrder;
 import com.winterwell.es.client.sort.Sort;
 import com.winterwell.utils.Dep;
-import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.TUnit;
 

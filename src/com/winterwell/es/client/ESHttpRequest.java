@@ -1,9 +1,6 @@
 package com.winterwell.es.client;
 
-import java.io.File;
 import java.util.Map;
-
-import org.eclipse.jetty.util.ajax.JSON;
 
 import com.google.common.util.concurrent.ListenableFuture;
 import com.winterwell.es.ESPath;
@@ -11,9 +8,9 @@ import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.es.client.suggest.Suggester;
 import com.winterwell.es.fail.ESAliasException;
+import com.winterwell.es.fail.ESAlreadyExistsException;
 import com.winterwell.es.fail.ESDocNotFoundException;
 import com.winterwell.es.fail.ESException;
-import com.winterwell.es.fail.ESAlreadyExistsException;
 import com.winterwell.es.fail.ESIndexNotFoundException;
 import com.winterwell.es.fail.ESIndexReadOnlyException;
 import com.winterwell.es.fail.ESMapperParsingException;
@@ -26,11 +23,7 @@ import com.winterwell.utils.StrUtils;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.containers.ArraySet;
-import com.winterwell.utils.io.FileUtils;
 import com.winterwell.utils.log.Log;
-import com.winterwell.utils.time.Dt;
-import com.winterwell.utils.time.TUnit;
-import com.winterwell.utils.time.Time;
 import com.winterwell.utils.web.WebUtils;
 import com.winterwell.utils.web.WebUtils2;
 import com.winterwell.web.FakeBrowser;
