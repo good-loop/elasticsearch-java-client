@@ -80,10 +80,9 @@ public class TransformRequestBuilderDatehistogramTest
 				P_TIME, baseTs.plus(2*HOUR_MS - 1, TUnit.MILLISECOND), P_AGG, 100000, P_COUNT, 1)))
 		.add(esClient.prepareIndex(SRC, "id7").setBodyMap(new ArrayMap<String, Object>(
 				P_TIME, baseTs.plus(2*HOUR_MS, TUnit.MILLISECOND), P_AGG, 1000000, P_COUNT, 1)))
+		.setRefresh(KRefresh.TRUE)
 		.get().check();
-		
-		Thread.sleep(1000);									// ES != consistent ...
-		
+				
 		esClient.transform().prepareTransform(JOB_ID)		// Create the transform
 		.setBody(SRC, DEST, Arrays.asList(P_AGG), Collections.emptyList(), "1h")
 		.setQuery(ESQueryBuilders.dateRangeQuery("time", baseTs, baseTs.plus(2*HOUR_MS, TUnit.MILLISECOND)))
