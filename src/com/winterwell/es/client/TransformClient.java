@@ -30,4 +30,7 @@ public final class TransformClient {
 		return new TransformRequest(esc, transform_job+"/_stop", "POST");
 	}
 
+	public TransformRequest prepareTransformStats(String transform_job) {
+		return new TransformRequest(esc, transform_job+"/_stats", "GET");
+	}
 }
