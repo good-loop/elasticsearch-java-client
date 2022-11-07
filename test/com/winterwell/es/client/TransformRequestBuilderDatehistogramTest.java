@@ -1,7 +1,5 @@
 package com.winterwell.es.client;
 
-import static org.junit.Assert.*;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -15,7 +13,6 @@ import com.winterwell.es.ESType;
 import com.winterwell.es.client.admin.IndicesAdminClient;
 import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.es.client.sort.Sort;
-import com.winterwell.es.fail.ESIndexNotFoundException;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.TUnit;
