@@ -380,6 +380,8 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 
 			// NB: FakeBrowser should close down the IO it uses
 			FakeBrowser fb = fb(esjc);
+			// TODO Should probably come from config!
+			fb.setTimeOut(300000);				// Default is 1 minute (60000ms) but push it up to 5
 			
 			String jsonResult;
 			String srcJson = getBodyJson();
