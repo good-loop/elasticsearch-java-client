@@ -60,5 +60,7 @@ public interface SearchResponse extends IESResponse {
 	List getSearchAfter();
 
 	String getPointInTime();
+	
+	Double getTook(); 
 
 }

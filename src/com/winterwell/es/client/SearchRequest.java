@@ -149,6 +149,11 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		params.put("size", n);
 		return this;
 	}
+	
+	public SearchRequest setPreference(String shards) {
+		params.put("preference", shards);
+		return this;
+	}
 
 	public SearchRequest addSort(Sort sort) {
 		// type Map (normal) | String (ScoreSort)
