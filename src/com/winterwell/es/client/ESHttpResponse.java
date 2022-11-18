@@ -268,6 +268,13 @@ IHasJson
 		return this;
 	}
 	
+	@Override
+	public Double getTook() {
+		if ( ! isSuccess()) throw error;
+		Map<String, Object> map = getParsedJson();
+		Double hits = (Double) map.get("took");
+		return hits;
+	}
 
 	@Override
 	public List<Map> getHits() {
