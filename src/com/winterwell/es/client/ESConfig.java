@@ -12,8 +12,8 @@ public class ESConfig {
 	/**
 	 * What version of ESJC is this?
 	 */
-	public static final String CLIENT_VERSION = "1.0.5";
-	public static final String ES_SUPPORTED_VERSION = "7.0";
+	public static final String CLIENT_VERSION = "1.1.0";
+	public static final String ES_SUPPORTED_VERSION = "8.0";
 	
 	/**
 	 * This is for code that wishes to dynamically change based on the ES version its connecting to.
@@ -68,6 +68,9 @@ public class ESConfig {
 	 */
 	@Option
 	private String indexAliasVersion = new Time().format("MMMyy").toLowerCase();
+	
+	@Option(description="Try to fix index mapping errors by reindexing and aliasing.")
+	public boolean reindexOnError;
 	
 	@Option(description="milliseconds for the http request to timeout")
 	public long esRequestTimeout = TUnit.MINUTE.millisecs / 3; // 20 seconds to comply
