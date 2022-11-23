@@ -35,7 +35,16 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 		super(esHttpClient, esHttpClient.getConfig().esVersion >= 8? "" : "_update");
 		method = "POST";
 		bulkOpName = "update";
-		setType("_doc"); // the new ESv7 omni-type
+		setType("_doc"); // the new ESv7 omni-type		
+	}
+	
+	@Override
+	protected StringBuilder getUrl(String server) {
+		StringBuilder u = super.getUrl(server);
+		if (hClient.getConfig().esVersion < 8) return u;
+		String su = u.toString();
+		su = su.replace("/_doc/", "/_update/");
+		return new StringBuilder(su);
 	}
 	
 	/**

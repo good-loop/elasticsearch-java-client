@@ -22,17 +22,6 @@ public class SearchRequestTest extends ESTest  {
 		List<String> ids = brbt.testBulkIndexMany2();
 	}
 
-//	@Test I think this is some BS Elastic custom extra
-//	public void testQueryWithSettings() {
-//		String index = BulkRequestBuilderTest.INDEX;
-//		SearchRequest sr = getESJC().prepareSearch(index);
-//		sr.setDebug(true);
-//		sr.setSearchFields(Arrays.asList("name"));
-//		sr.setQuery(ESQueryBuilders.simpleQueryStringQuery("name1"));
-//		SearchResponse res = sr.get();
-//		List<Map> hits = res.getHits();
-//		System.out.println(hits);
-//	}
 	
 	@Test
 	public void testSetSize() {
