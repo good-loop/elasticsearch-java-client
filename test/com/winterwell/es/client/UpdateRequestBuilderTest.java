@@ -16,7 +16,7 @@ public class UpdateRequestBuilderTest extends ESTest {
 	@Test
 	public void testPutUpdate() {
 		ESHttpClient esjc = getESJC();
-		esjc.debug = true;
+		esjc.debug = true;		
 		// make an index
 		String v = Utils.getRandomString(3);
 		String idx = "test_put_"+v;

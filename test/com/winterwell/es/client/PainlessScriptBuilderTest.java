@@ -118,7 +118,7 @@ public class PainlessScriptBuilderTest extends ESTest  {
 		
 		Map<String, Object> after = esjc.get(path);
 		String text = (String) after.get("mytext");
-		org.junit.Assert.assertEquals(text, "alice\nbob");
+		org.junit.Assert.assertEquals("alice\nbob", text);
 	}
 	
 	

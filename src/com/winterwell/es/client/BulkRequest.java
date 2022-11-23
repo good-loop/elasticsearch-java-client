@@ -71,8 +71,11 @@ public class BulkRequest extends ESHttpRequest<BulkRequest,BulkResponse> {
 			String op = req.bulkOpName;
 			if (op==null) throw new TodoException(req);
 			ArrayMap opMap = new ArrayMap(
-					"_index", req.indices.get(0), "_type", req.type, "_id", req.id
+					"_index", req.indices.get(0), "_id", req.id
 			);
+			if (hClient.config.esVersion < 8.0) { // HACK
+				opMap.put("_type", req.type);
+			}
 			if ( ! req.params.isEmpty()) {
 				opMap.putAll(req.params);
 			}

@@ -113,6 +113,13 @@ IHasJson
 		Map<String, Object> map = getParsedJson();
 		// is it just the source?
 		if (sourceOnly) {
+			// HACK: ESv8 API change - need to unwrap :'(
+			if (map.size()==1) {
+				Object m2 = map.get("doc");
+				if (m2 != null) {
+					return (Map<String, Object>) m2;
+				}
+			}
 			return map;
 		}
 		Object source = map.get("_source");
