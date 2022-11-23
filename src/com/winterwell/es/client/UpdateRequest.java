@@ -32,7 +32,7 @@ public class UpdateRequest extends ESHttpRequest<UpdateRequest,IESResponse> {
 	}
 	
 	public UpdateRequest(ESHttpClient esHttpClient) {
-		super(esHttpClient,"_update");
+		super(esHttpClient, esHttpClient.getConfig().esVersion >= 8? "" : "_update");
 		method = "POST";
 		bulkOpName = "update";
 		setType("_doc"); // the new ESv7 omni-type

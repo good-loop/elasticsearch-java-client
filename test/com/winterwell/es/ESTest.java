@@ -23,6 +23,7 @@ public class ESTest {
 			Dep.setSupplier(ESHttpClient.class, false, ESHttpClient::new);
 		}
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
+		esc.getESVersion(); // activate v7 vs v8 code
 		return esc;
 	}
 	

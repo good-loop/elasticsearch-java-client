@@ -25,35 +25,6 @@ public class BulkRequestBuilderTest extends ESTest {
 		esjc.admin().indices().prepareCreate(BulkRequestBuilderTest.INDEX).get();
 	}
 
-//	@Test No parent-child in ESv7
-//	public void testBulkIndexKids() {
-//		UtilsForESTests.init();
-//		ESHttpClient esc = Dep.get(ESHttpClient.class);
-//
-//		{
-//			BulkRequestBuilder bulk = esc.prepareBulk();
-//			IndexRequestBuilder pi = esc.prepareIndex(INDEX, "parent", "p2");
-//			pi.setBodyMap(new ArrayMap("name", "Becca"));
-//			bulk.add(pi);
-//			bulk.get();
-//		}
-//		Utils.sleep(1500);
-//		
-//		BulkRequestBuilder bulk = esc.prepareBulk();
-//		IndexRequestBuilder pik = esc.prepareIndex(INDEX, "kid", "k2");
-//		pik.setBodyMap(new ArrayMap("name", "Joshi"));
-//		pik.setParent("p2");
-//		pik.get();
-//		bulk.add(pik);
-//		BulkResponse br = bulk.get();
-//		assert ! br.hasErrors() : br.getError();
-//		System.out.println(br.getJson());
-//		Utils.sleep(1500);
-//		
-//		Map<String, Object> got = esc.get(INDEX, "kid", "k1");
-//		System.out.println(got);
-//	}
-	
 	@Test
 	public void testBulkIndex1() {
 		Dep.setIfAbsent(FlexiGson.class, new FlexiGson());
@@ -62,7 +33,8 @@ public class BulkRequestBuilderTest extends ESTest {
 		if ( ! Dep.has(ESHttpClient.class)) Dep.setSupplier(ESHttpClient.class, false, ESHttpClient::new);
 		UtilsForESTests.init();
 		ESHttpClient esc = Dep.get(ESHttpClient.class);
-
+		esc.getESVersion();
+		
 		BulkRequest bulk = esc.prepareBulk();
 		IndexRequest pi = esc.prepareIndex(INDEX, "simple", "s1");
 		pi.setBodyMap(new ArrayMap("one", "a"));
@@ -86,12 +58,9 @@ public class BulkRequestBuilderTest extends ESTest {
 	
 	public List<String> testBulkIndexMany2() {
 		Dep.setIfAbsent(FlexiGson.class, new FlexiGson());
-		Dep.setIfAbsent(ESConfig.class, new ESConfig());
-		ESConfig esconfig = Dep.get(ESConfig.class);
-		if ( ! Dep.has(ESHttpClient.class)) Dep.setSupplier(ESHttpClient.class, false, ESHttpClient::new);
 		UtilsForESTests.init();
-		ESHttpClient esc = Dep.get(ESHttpClient.class);
-
+		ESHttpClient esc = getESJC();		
+		
 		List<String> ids = new ArrayList();
 		BulkRequest bulk = esc.prepareBulk();
 		for(int i=0; i<100; i++) {

@@ -62,7 +62,16 @@ public class GetRequest extends ESHttpRequest<GetRequest,GetResponse> {
     	// c.f. http://www.elasticsearch.org/guide/en/elasticsearch/reference/current/docs-get.html#type
     	if (type==null) type = "_all";
     	StringBuilder url = super.getUrl(server);
-    	if (sourceOnly) url.append("/_source");
+    	if (sourceOnly) {
+    		if (hClient.getConfig().esVersion >= 8.0) {
+    			// API change: ES 8 replaces _doc with _source instead of appending it :'(
+    			String surl = url.toString();
+    			surl = surl.replace("/_doc/", "/_source/");
+    			url = new StringBuilder(surl);
+    		} else {
+    			url.append("/_source");
+    		}
+    	}
     	return url;
     }
 

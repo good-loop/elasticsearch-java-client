@@ -53,7 +53,9 @@ public class MultiGetRequest extends ESHttpRequest<MultiGetRequest, IESResponse>
 		List<Map> _docs = Containers.apply(docs, doc -> {
 			ArrayMap m = new ArrayMap("_id", doc.id);
 			if (getIndices()==null) m.put("_index", doc.indices[0]);
-			if (type==null) m.put("_type", doc.type);
+			if (type==null && hClient.config.esVersion < 8.0) { // HACK
+				m.put("_type", doc.type);
+			}
 			return m;
 		});
 		_body.put("docs", _docs);

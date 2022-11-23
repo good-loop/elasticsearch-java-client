@@ -38,13 +38,14 @@ import com.winterwell.web.FakeBrowser;
  * You can choose whether to get futures (via {@link #executeThreaded(ESHttpRequest)}), or just normal execute-in-the-current-thread
  * behaviour (via {@link #execute(ESHttpRequest)}).
  * @author daniel
- *
+ * @testedby {@link ESHttpClientTest}
  */
 public class ESHttpClient implements Flushable {
 
 	/**
 	 * 
 	 * @return e.g. "7.10.0"
+	 * This will also set the config.esVersion field if it hasnt been set.
 	 */
 	public String getESVersion() {
 		FakeBrowser fb = new FakeBrowser();
@@ -55,7 +56,13 @@ public class ESHttpClient implements Flushable {
 		JsonElement jelement = new JsonParser().parse(json);
 	    JsonObject  jobject = jelement.getAsJsonObject();
 	    jobject = jobject.getAsJsonObject("version");
-	    return jobject.get("number").getAsString();
+	    String v = jobject.get("number").getAsString();
+	    if (config.esVersion==0) {
+		    String[] bits = v.split("\\.");
+		    Double nv = Double.valueOf(bits[0]+"."+bits[1]);
+		    config.esVersion = nv;
+		}	    
+	    return v;
 	}
 
 	public ESConfig getConfig() {
