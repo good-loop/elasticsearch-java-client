@@ -89,6 +89,7 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 
 	/**
 	 * Best practice: Use this to set the query. / filter.
+	 * See AppUtils.makeESFilterFromSearchQuery()
 	 * @param qb Cannot be modified afterwards.
 	 * @return
 	 */
