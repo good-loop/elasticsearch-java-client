@@ -3,6 +3,7 @@ package com.winterwell.es.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.agg.Aggregation;
@@ -24,6 +25,8 @@ import com.winterwell.utils.time.TUnit;
  *
  */
 public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
+	
+	private final String LOGTAG = "SearchRequest";
 
  
 	/**
@@ -291,6 +294,28 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 			"id", pit,
 			"keep_alive", ka
 		));
+	}
+	
+	public void setRandomSampling() {
+		Map<String, ?> aggs = (Map) body().get("aggs");
+		if (aggs == null) {
+			Log.d(LOGTAG, "no aggregations to set random sampler for.");
+			return;
+		}
+		if (body().get("aggregations") != null) {
+			Log.d(LOGTAG, "already had random sampling aggregations");
+			return;
+		}
+		body.put("aggregations", new ArrayMap(
+					"sampling", new ArrayMap(
+						"random_sampler", new ArrayMap(
+								"probability", (Double) 0.1),
+						"aggs", aggs
+						)
+					)
+				);
+		body.remove("aggs");
+		return;
 	}
 	
 }
