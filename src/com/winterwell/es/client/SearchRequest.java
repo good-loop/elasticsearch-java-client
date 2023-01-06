@@ -206,6 +206,13 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	public SearchRequest addAggregation(Aggregation dh) {
 		// NB: This is copy pasta Aggregation.subAggregation()
 		Map sorts = (Map) body().get("aggs");
+		
+		// You were not supposed to add aggregation after turning on random sampling, but here it will handle it anyway
+		Map<String, ?> sampling = (Map<String, ?>) body().get("aggregations");
+		if (sampling != null) {
+			sorts = (Map<String, ?>) ((Map<String, ?>) body().get("aggregations")).get("sampling");
+		}
+		
 		if (sorts==null) {
 			sorts = new ArrayMap();
 			body.put("aggs", sorts);
@@ -296,7 +303,11 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		));
 	}
 	
-	public void setRandomSampling() {
+	/**
+	 * Turn on random sampler to increase performance
+	 * @param prob probability for random sampler. 0.1 to 0.5; 1.0 if we don't want random sampling. 
+	 */
+	public void enableRandomSampling(Double prob) {
 		Map<String, ?> aggs = (Map) body().get("aggs");
 		if (aggs == null) {
 			Log.d(LOGTAG, "no aggregations to set random sampler for.");
@@ -306,10 +317,11 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 			Log.d(LOGTAG, "already had random sampling aggregations");
 			return;
 		}
+		
 		body.put("aggregations", new ArrayMap(
 					"sampling", new ArrayMap(
-						"random_sampler", new ArrayMap(
-								"probability", (Double) 0.1),
+						"random_sampler", new ArrayMap<String, Double>(
+								"probability", prob),
 						"aggs", aggs
 						)
 					)
