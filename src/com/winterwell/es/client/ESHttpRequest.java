@@ -314,7 +314,8 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		}
 		
 		// Note: Types have effectively gone in ESv7
-		// -- but sometimes the dummy type _doc is needed
+		// -- but sometimes the dummy type _doc is needed//
+		// NB: in ESv8: source-only is s/_doc/_source/ -- but this is done a step later in GetRequest
 		if (type!=null && ("_doc".equals(type) || include_type_name)) {
 			url.append("/"+WebUtils.urlEncode(type));
 		}

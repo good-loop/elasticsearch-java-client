@@ -81,6 +81,7 @@ public class GetRequest extends ESHttpRequest<GetRequest,GetResponse> {
      */
 	public GetRequest setSourceOnly(boolean b) {
 		sourceOnly = b;
+		// NB: ESv7 vs v8 is handled in getUrl()
 		return this;
 	}
 

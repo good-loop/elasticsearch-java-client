@@ -27,6 +27,25 @@ public class MultiGetRequestBuilderTest extends ESTest  {
 		Map<String, Object> jobj = sr.getParsedJson();
 		System.out.println(jobj);
 	}
+	
+
+	@Test
+	public void testGetSourceOnly() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		List<String> ids = brbt.testBulkIndexMany2();
+		
+		// now get two
+		ESHttpClient esc = Dep.get(ESHttpClient.class);
+		MultiGetRequest srb = new MultiGetRequest(esc).setIndex(brbt.INDEX);
+		srb.addDoc(new ESPath(brbt.INDEX, "simple", ids.get(0)));
+		srb.addDoc(new ESPath(brbt.INDEX, "simple", ids.get(1)));
+		srb.setDebug(true);
+		srb.setSourceOnly(true);
+		IESResponse sr = srb.get();
+		sr.check();		
+		Map<String, Object> jobj = sr.getParsedJson();
+		System.out.println(jobj);
+	}
 
 	@Test
 	public void testGetBadId() {

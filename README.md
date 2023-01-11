@@ -9,9 +9,10 @@ ElasticSearch has an internal Java interface (and indeed, an internal low-level 
 
 1. The HTTP API is more stable than the native Java interface.
 2. Using a native Java client can complicate the task of configuring ElasticSearch.
-3. The internal interface and client are tightly bound to the cluster configuration and ES version. 
-That can make for real pain around ??.
-This client is more tolerant across version differences.
+3. The internal interface and client are tightly bound to the cluster configuration and ES version. That can make for real pain. This client is more tolerant across version differences.
+4. This client provides good debug info -- in particular, curl commands you can replay.
+
+Date: Maintaining our own client was better and easier (i.e. the right choice) in 2020. The situation has not been re-checked since.
 
 ## Versions
 

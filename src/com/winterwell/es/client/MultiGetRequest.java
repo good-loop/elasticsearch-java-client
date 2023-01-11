@@ -17,7 +17,7 @@ import com.winterwell.utils.containers.Containers;
  * docs: [{found: Boolean, _index, _type, _id, _version, _source}]
  * 
  * @author daniel
- *
+ * @testedby {@link MultiGetRequestBuilderTest}
  */
 public class MultiGetRequest extends ESHttpRequest<MultiGetRequest, IESResponse> {
 	
