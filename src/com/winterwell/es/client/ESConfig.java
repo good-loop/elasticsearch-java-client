@@ -18,9 +18,9 @@ public class ESConfig {
 	/**
 	 * This is for code that wishes to dynamically change based on the ES version its connecting to.
 	 * It is NOT auto-set!
-	 * e.g. 2.4 for older ES or 6.2 for the latest (at time of writing).
+	 * e.g. 2.4 for really old ES or 8.5 for the latest (at time of writing).
 	 * 
-	 * You can set this manually, or by calling ??
+	 * You can set this manually, or by calling {@link ESHttpClient#getESVersion()}
 	 */
 	@Option
 	public double esVersion;

@@ -84,6 +84,25 @@ public class GetRequestBuilderTest extends ESTest {
 	}
 
 
+	@Test
+	public void testGetSourceOnly() {
+		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
+		List<String> ids = brbt.testBulkIndexMany2();
+		
+		UtilsForESTests.init();
+		ESHttpClient esc = Dep.get(ESHttpClient.class);
+		String esv = esc.getESVersion(); // set the ES config
+		System.out.println(esv);
+		GetRequest srb = new GetRequest(esc).setIndex(brbt.INDEX).setId(ids.get(0));		
+		srb.setDebug(true);
+		srb.setSourceOnly(true);
+		srb.setResultsSourceExclude("old");
+		GetResponse sr = srb.get();
+		sr.check();		
+		Map<String, Object> obj = sr.getSourceAsMap();
+		System.out.println(obj);
+	}
+
 	
 	@Test
 	public void testExcludes() {

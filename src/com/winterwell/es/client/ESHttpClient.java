@@ -79,6 +79,7 @@ public class ESHttpClient implements Flushable {
 
 	/**
 	 * Call ES to check the connection is alive and well.
+	 * This will call {@link #getESVersion()} so it will set config.esVersion if unset
 	 * @throws ConfigException
 	 */
 	public void checkConnection() {
@@ -86,8 +87,9 @@ public class ESHttpClient implements Flushable {
 		Throwable cause = null;
 		for(int i=0; i<3; i++) {
 			try {
-				StatsRequest listreq = admin().indices().listIndices();
-				ESHttpResponse listresponse = listreq.get().check();
+				getESVersion();
+//				StatsRequest listreq = admin().indices().listIndices();
+//				ESHttpResponse listresponse = listreq.get().check();
 				// all fine :)
 				return;
 			} catch(Throwable ex) {
