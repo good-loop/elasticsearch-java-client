@@ -88,8 +88,6 @@ public class ESHttpClient implements Flushable {
 		for(int i=0; i<3; i++) {
 			try {
 				getESVersion();
-//				StatsRequest listreq = admin().indices().listIndices();
-//				ESHttpResponse listresponse = listreq.get().check();
 				// all fine :)
 				return;
 			} catch(Throwable ex) {
