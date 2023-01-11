@@ -3,6 +3,7 @@ package com.winterwell.es.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.agg.Aggregation;
@@ -24,6 +25,8 @@ import com.winterwell.utils.time.TUnit;
  *
  */
 public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
+	
+	private final String LOGTAG = "SearchRequest";
 
  
 	/**
@@ -203,6 +206,13 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	public SearchRequest addAggregation(Aggregation dh) {
 		// NB: This is copy pasta Aggregation.subAggregation()
 		Map sorts = (Map) body().get("aggs");
+		
+		// You were not supposed to add aggregation after turning on random sampling, but here it will handle it anyway
+		Map<String, ?> sampling = (Map<String, ?>) body().get("aggregations");
+		if (sampling != null) {
+			sorts = (Map<String, ?>) ((Map<String, ?>) body().get("aggregations")).get("sampling");
+		}
+		
 		if (sorts==null) {
 			sorts = new ArrayMap();
 			body.put("aggs", sorts);
@@ -291,6 +301,33 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 			"id", pit,
 			"keep_alive", ka
 		));
+	}
+	
+	/**
+	 * Turn on random sampler to increase performance
+	 * @param prob probability for random sampler. 0.1 to 0.5; 1.0 if we don't want random sampling. 
+	 */
+	public void enableRandomSampling(Double prob) {
+		Map<String, ?> aggs = (Map) body().get("aggs");
+		if (aggs == null) {
+			Log.d(LOGTAG, "no aggregations to set random sampler for.");
+			return;
+		}
+		if (body().get("aggregations") != null) {
+			Log.d(LOGTAG, "already had random sampling aggregations");
+			return;
+		}
+		
+		body.put("aggregations", new ArrayMap(
+					"sampling", new ArrayMap(
+						"random_sampler", new ArrayMap<String, Double>(
+								"probability", prob),
+						"aggs", aggs
+						)
+					)
+				);
+		body.remove("aggs");
+		return;
 	}
 	
 }
