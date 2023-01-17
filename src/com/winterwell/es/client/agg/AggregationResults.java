@@ -16,4 +16,8 @@ public class AggregationResults {
 	public String toString() {
 		return "AggregationResults[ "+name+": "+results+"]";
 	}
+	
+	public Object getField(String key) {
+		return this.results.get(key);
+	}
 }

@@ -6,14 +6,16 @@ import java.util.List;
 
 import com.winterwell.bob.BuildTask;
 import com.winterwell.bob.tasks.MavenDependencyTask;
+import com.winterwell.bob.wwjobs.BuildHacks;
 import com.winterwell.bob.wwjobs.BuildWinterwellProject;
+import com.winterwell.web.app.KServerType;
 
 public class BuildESJavaClient extends BuildWinterwellProject {
 
 	public BuildESJavaClient() {
 		super("elasticsearch-java-client");
 		setIncSrc(true);
-		setVersion("1.1.0-ES7");  // Aug 2022
+		setVersion("1.1.0-ES7/8");  // Aug 2022
 	}
 
 	@Override
@@ -22,7 +24,7 @@ public class BuildESJavaClient extends BuildWinterwellProject {
 				
 		MavenDependencyTask mdt = new MavenDependencyTask();
 		mdt.addDependency("com.google.guava", "guava", "30.1-jre");
-		mdt.setIncSrc(true);		
+		mdt.setIncSrc(BuildHacks.getServerType()==KServerType.LOCAL);		
 		deps.add(mdt);
 
 		// TODO
