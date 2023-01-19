@@ -1,6 +1,7 @@
 package com.winterwell.es.client.query;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -95,6 +96,7 @@ public class ESQueryBuilders {
 	 * @param field
 	 * @param value
 	 * @return
+	 * @see #matchQuery(String, Object)
 	 */
 	public static ESQueryBuilder termQuery(String field, Object value) {
 		return termQuery(field, value, null);
@@ -132,17 +134,41 @@ public class ESQueryBuilders {
 	}
 
 	/**
-	 * match or multi_match with * all fields
+	 * match or multi_match with all fields
 	 * https://www.elastic.co/guide/en/elasticsearch/reference/6.2/query-dsl-match-query.html
 	 */
-	public static ESQueryBuilder matchQuery(String optionalField, Object value) {
-		if (optionalField != null) {
-			Map must = new ArrayMap("match", new ArrayMap(optionalField, value));
-			return new ESQueryBuilder(must);
+	public static ESQueryBuilder matchQuery(String field, Object value) {
+		if (field == null) {
+			Log.w("ESQueryBuilder", "old use of optionalField=null => all. Switch to matchQueryAllFields()");
+			return matchQueryAllFields(value.toString());
+		}
+		Map must = new ArrayMap("match", new ArrayMap(field, value));
+		return new ESQueryBuilder(must);
+	}
+
+	/**
+	 * multi_match with all fields
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/6.2/query-dsl-match-query.html
+	 */
+	public static ESQueryBuilder matchQueryAllFields(String value) {
+		return matchQuery(Arrays.asList("*"), value);
+	}
+	
+	/**
+	 * multi_match with a set of fields.
+	 * 
+	 * Can switch to match for a single field.
+	 * 
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/6.2/query-dsl-match-query.html
+	 */
+	public static ESQueryBuilder matchQuery(Collection<String> fields, Object value) {
+		if (fields.size() == 1) {
+			return matchQuery(Containers.only(fields), value);
 		}
 		Map must = new ArrayMap("multi_match", new ArrayMap(
 				"query", value,
-				"fields", Arrays.asList("*")));
+				"fields", fields
+			));
 		return new ESQueryBuilder(must);		
 	}
 	
@@ -248,8 +274,10 @@ public class ESQueryBuilders {
 
 	/**
 	 * See https://www.elastic.co/guide/en/elasticsearch/reference/7.9/query-dsl-match-query-phrase.html
+	 *
 	 * @param phrase
 	 */
+	// TODO when is this better? are there performance trade-offs? https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-combined-fields-query.html
 	public static ESQueryBuilder matchPhrase(String phrase) {
 		Map qmap = new ArrayMap("match_phrase", new ArrayMap("message", phrase));
 		return new ESQueryBuilder(qmap);
