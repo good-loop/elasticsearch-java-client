@@ -405,6 +405,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 				assert WebUtils2.parseJSON(srcJson) != null : srcJson;
 				
 				jsonResult = fb.post(url.toString(), "application/json", srcJson);
+				Log.d("ESHttpRequest-jsonResult",  jsonResult); // TODO Turn this off after GreenDataMain ES8 diagnose 
 								
 			} else {
 				assert body == null : body;
