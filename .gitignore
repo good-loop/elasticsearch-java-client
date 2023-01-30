@@ -17,3 +17,10 @@ tmp-data
 pom.bob.xml
 boblog
 config/version.properties
+
+# Gradle and IDEA things
+.gradle/
+gradle/
+.idea/
+build/
+gradlew*
