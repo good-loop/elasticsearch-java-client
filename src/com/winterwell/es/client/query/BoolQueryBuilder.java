@@ -15,6 +15,7 @@ import com.winterwell.utils.log.Log;
 public class BoolQueryBuilder extends ESQueryBuilder {
 
 	private static final String must = "must";
+	private static final String filter = "filter";
 
 	public BoolQueryBuilder() {
 		super(new ArrayMap("bool", new ArrayMap()));		
@@ -50,6 +51,12 @@ public class BoolQueryBuilder extends ESQueryBuilder {
 		qs.add(q.toJson2());
 	}	
 
+	/**
+	 * 
+	 * @param q
+	 * @return
+	 * @see #filter(ESQueryBuilder)
+	 */
 	public BoolQueryBuilder must(ESQueryBuilder q) {
 		// we'd like to avoid pointless wrapping of boolquerybuilders
 		// -- but we can't do that in here
@@ -74,16 +81,17 @@ public class BoolQueryBuilder extends ESQueryBuilder {
 		return this;
 	}
 	/**
-	 * TODO The clause (query) must appear in matching documents. 
-	 * However unlike must the score of the query will be ignored. 
+	 * Like must but (a) faster, and (b) does not contribute to scoring and ranking of results.
+	 * 
+	 * The clause (query) must appear in matching documents. 
 	 * Filter clauses are executed in filter context, meaning that scoring is ignored and clauses are considered for caching.
-	 * ref??
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/query-filter-context.html
 	 * 
 	 * @param q
 	 * @return
 	 */
 	public BoolQueryBuilder filter(ESQueryBuilder q) {
-		add(must, q);
+		add(filter, q);
 		return this;
 	}
 
@@ -97,17 +105,4 @@ public class BoolQueryBuilder extends ESQueryBuilder {
 		return props.isEmpty();
 	}
 
-//	/** Probably better to avoid making the wrapping
-//	 * @return a single must? then unwrap it. otherwise this
-//	 */
-//	public ESQueryBuilder simplify() {
-//		if (props.size() == 1) {
-//			List must1 = (List) props.get(must);
-//			if (must1 != null && must1.size() == 1) {
-//				Map m = must1.get(0);
-//				return new ESQueryBuilder(m);
-//			}
-//		}
-//		return this;
-//	}
 }
