@@ -13,6 +13,7 @@ import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.es.client.sort.Sort;
 import com.winterwell.es.client.suggest.Suggester;
 import com.winterwell.es.client.suggest.Suggesters;
+import com.winterwell.utils.MathUtils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.time.Dt;
@@ -27,6 +28,7 @@ import com.winterwell.utils.time.TUnit;
 public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	
 	private final String LOGTAG = "SearchRequest";
+	private Double prob;
 
  
 	/**
@@ -154,8 +156,15 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		return this;
 	}
 	
-	public SearchRequest setPreference(String shards) {
-		params.put("preference", shards);
+	/**
+	 * Which shard to handle the request. 
+	 * See https://www.elastic.co/guide/en/elasticsearch/reference/current/search-shard-routing.html#shard-and-node-preference
+	 * "We recommend using a unique preference string, 
+	 * such as a user name or web session ID. This string cannot start with a _."
+	 * @param shard 
+	 */
+	public SearchRequest setPreference(String shard) {
+		params.put("preference", shard);
 		return this;
 	}
 
@@ -207,11 +216,11 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		// NB: This is copy pasta Aggregation.subAggregation()
 		Map sorts = (Map) body().get("aggs");
 		
-		// You were not supposed to add aggregation after turning on random sampling, but here it will handle it anyway
-		Map<String, ?> sampling = (Map<String, ?>) body().get("aggregations");
-		if (sampling != null) {
-			sorts = (Map<String, ?>) ((Map<String, ?>) body().get("aggregations")).get("sampling");
-		}
+//		// You were not supposed to add aggregation after turning on random sampling, but here it will handle it anyway
+//		Map<String, ?> sampling = (Map<String, ?>) body().get("aggregations");
+//		if (sampling != null) {
+//			sorts = (Map<String, ?>) ((Map<String, ?>) body().get("aggregations")).get("sampling");
+//		}
 		
 		if (sorts==null) {
 			sorts = new ArrayMap();
@@ -303,31 +312,5 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		));
 	}
 	
-	/**
-	 * Turn on random sampler to increase performance
-	 * @param prob probability for random sampler. 0.1 to 0.5; 1.0 if we don't want random sampling. 
-	 */
-	public void enableRandomSampling(Double prob) {
-		Map<String, ?> aggs = (Map) body().get("aggs");
-		if (aggs == null) {
-			Log.d(LOGTAG, "no aggregations to set random sampler for.");
-			return;
-		}
-		if (body().get("aggregations") != null) {
-			Log.d(LOGTAG, "already had random sampling aggregations");
-			return;
-		}
-		
-		body.put("aggregations", new ArrayMap(
-					"sampling", new ArrayMap(
-						"random_sampler", new ArrayMap<String, Double>(
-								"probability", prob),
-						"aggs", aggs
-						)
-					)
-				);
-		body.remove("aggs");
-		return;
-	}
 	
 }

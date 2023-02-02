@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.winterwell.es.client.query.ESQueryBuilder;
+import com.winterwell.utils.MathUtils;
+import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.TUnit;
@@ -31,6 +33,23 @@ public class Aggregations {
 		fagg.map.put("filter", filter.toJson2());
 		fagg.subAggregation(agg);
 		return fagg;
+	}
+	
+	/**
+	 * 		// TODO Test!
+	 * Wrap an aggregation, making it use random smapling
+	 * @param name e.g. "sampling"
+	 * @param prob (0,1]
+	 * @param agg
+	 * @return sampling-wrapped agg
+	 */
+	public static Aggregation random(String name, double prob, Aggregation agg) {
+		Utils.check4null(agg);
+		assert MathUtils.isProb(prob) && prob > 0;
+		Aggregation ragg = new Aggregation(name, "random_sampler", null);
+		ragg.map.put("probability", prob);
+		ragg.subAggregation(agg);
+		return ragg;
 	}
 
 	/**
@@ -170,5 +189,20 @@ public class Aggregations {
 	          "source", source // eg "doc['date'].value.dayOfWeekEnum.value"
 	          )); 
 		return leaf;
-	}	
+	}
+
+	/**
+	 * Approximate (and fast) count of the number of different unique values for a field.
+	 * 
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.6/search-aggregations-metrics-cardinality-aggregation.html
+	 * 
+	 * other props: precision_threshold (default:3000), missing (default:skip unset)
+	 * @param name
+	 * @param field Unfortunately you can't use _id (without explicit setup to do so) to count docs. 
+	 * @return {value:Number}
+	 */
+	public static Aggregation cardinality(String name, String field) {
+		return new Aggregation(name, "cardinality", field);
+	}
+	
 }
