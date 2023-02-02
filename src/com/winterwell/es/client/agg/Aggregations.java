@@ -36,8 +36,8 @@ public class Aggregations {
 	}
 	
 	/**
-	 * 		// TODO Test!
-	 * Wrap an aggregation, making it use random smapling
+	 * Wrap an aggregation, making it use random sampling.
+	 * The results are scaled to account for the sampling, giving estimates for the unsampled values.
 	 * @param name e.g. "sampling"
 	 * @param prob (0,1]
 	 * @param agg
@@ -47,7 +47,7 @@ public class Aggregations {
 		Utils.check4null(agg);
 		assert MathUtils.isProb(prob) && prob > 0;
 		Aggregation ragg = new Aggregation(name, "random_sampler", null);
-		ragg.map.put("probability", prob);
+		ragg.put("probability", prob);
 		ragg.subAggregation(agg);
 		return ragg;
 	}
@@ -76,7 +76,7 @@ public class Aggregations {
 	 * Stats on a numeric field
 	 * @param name
 	 * @param field This MUST be numeric
-	 * @return
+	 * @return {count,avg,min,max,sum}
 	 */
 	public static Aggregation stats(String name, String field) {
 		return new Aggregation(name, "stats", field);
@@ -203,6 +203,17 @@ public class Aggregations {
 	 */
 	public static Aggregation cardinality(String name, String field) {
 		return new Aggregation(name, "cardinality", field);
+	}
+
+	/**
+	 * value_count
+	 * 
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.6/search-aggregations-metrics-valuecount-aggregation.html
+
+	 * @return {value:Number}
+	 */
+	public static Aggregation count(String name, String field) {
+		return new Aggregation(name, "value_count", field);
 	}
 	
 }

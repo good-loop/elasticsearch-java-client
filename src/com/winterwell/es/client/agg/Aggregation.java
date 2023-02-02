@@ -98,7 +98,8 @@ public class Aggregation implements IHasJson {
 	}
 	
 	/**
-	 * The base map. We'll poke things into this in toJson2()
+	 * The base map. We'll poke things into this in toJson2().
+	 * @deprecated Do NOT access directly.
 	 */
 	ArrayMap map = new ArrayMap();
 

@@ -30,7 +30,7 @@ public interface SearchResponse extends IESResponse {
 	String getScrollId();
 
 	/**
-	 * @return the total possible number results which could be returned for query, 
+	 * @return the total possible number results which could be returned for query (sometimes capped!), 
 	 * not necessarily the amount which WILL be returned (See ResultsPerPage)
 	 * 
 	 */

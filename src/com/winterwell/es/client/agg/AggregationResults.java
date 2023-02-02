@@ -20,4 +20,8 @@ public class AggregationResults {
 	public Object getField(String key) {
 		return this.results.get(key);
 	}
+	
+	public Map map() {
+		return results;
+	}
 }

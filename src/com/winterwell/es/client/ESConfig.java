@@ -93,6 +93,9 @@ public class ESConfig {
 	@Option
 	int numESThreads = 20;
 	
+	@Option(description="Number of docs. Used when prob=-1 to set the level of sampling.")
+	public long randomSampleThreshold = 1000000L; // 1m
+	
 	/**
 	 * Convenience hack: It's handy to make an index with a version name (e.g. "foo_jun18")
 	 * and an alias with a public name (e.g. "foo"). This provides a convenient place
