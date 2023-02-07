@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.winterwell.es.client.query.ESQueryBuilder;
+import com.winterwell.utils.TodoException;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.TUnit;
@@ -170,5 +171,30 @@ public class Aggregations {
 	          "source", source // eg "doc['date'].value.dayOfWeekEnum.value"
 	          )); 
 		return leaf;
+	}
+
+	/**
+	 * How many unique values do we have?
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.6/search-aggregations-metrics-cardinality-aggregation.html
+	 * @param name
+	 * @param field
+	 * @return
+	 */
+	public static Aggregation cardinality(String name, String field) {
+		Aggregation leaf = new Aggregation(name, "cardinality", field);
+		return leaf;
+
+	}
+
+	/**
+	 * TODO The ES histogram isnt terribly useful for us -- Can we craft something that can e.g.
+	 * do "histogram of breakdown by user then sum adview count"?? 
+	 * @param name
+	 * @param field
+	 * @return
+	 */
+	public static Aggregation histogram(String name, String field) {
+		// TODO Auto-generated method stub
+		throw new TodoException();
 	}	
 }
