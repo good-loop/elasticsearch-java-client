@@ -1,7 +1,5 @@
 package com.winterwell.es.client;
 
-import static org.junit.Assert.*;
-
 import org.junit.Test;
 
 public class ESHttpClientTest {

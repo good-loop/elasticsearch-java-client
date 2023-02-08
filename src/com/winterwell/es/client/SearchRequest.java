@@ -3,7 +3,6 @@ package com.winterwell.es.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.agg.Aggregation;
@@ -13,7 +12,6 @@ import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.es.client.sort.Sort;
 import com.winterwell.es.client.suggest.Suggester;
 import com.winterwell.es.client.suggest.Suggesters;
-import com.winterwell.utils.MathUtils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.time.Dt;

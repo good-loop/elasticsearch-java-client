@@ -16,7 +16,6 @@ import com.google.common.util.concurrent.MoreExecutors;
 import com.winterwell.es.ESPath;
 import com.winterwell.es.ESUtils;
 import com.winterwell.es.client.admin.IndicesAdminClient;
-import com.winterwell.es.client.admin.StatsRequest;
 import com.winterwell.es.fail.ESAliasException;
 import com.winterwell.es.fail.ESException;
 import com.winterwell.es.fail.ESIndexNotFoundException;

@@ -1,8 +1,6 @@
 package com.winterwell.es.client;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -11,13 +9,8 @@ import com.winterwell.es.ESTest;
 import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.agg.AggregationResults;
 import com.winterwell.es.client.agg.Aggregations;
-import com.winterwell.es.client.sort.KSortOrder;
-import com.winterwell.es.client.sort.Sort;
-import com.winterwell.utils.Dep;
 import com.winterwell.utils.MathUtils;
 import com.winterwell.utils.Printer;
-import com.winterwell.utils.time.Dt;
-import com.winterwell.utils.time.TUnit;
 import com.winterwell.utils.web.SimpleJson;
 
 /**
