@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.winterwell.es.client.query.ESQueryBuilder;
+import com.winterwell.utils.MathUtils;
+import com.winterwell.utils.Utils;
 import com.winterwell.utils.TodoException;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.Dt;
@@ -32,6 +34,23 @@ public class Aggregations {
 		fagg.map.put("filter", filter.toJson2());
 		fagg.subAggregation(agg);
 		return fagg;
+	}
+	
+	/**
+	 * Wrap an aggregation, making it use random sampling.
+	 * The results are scaled to account for the sampling, giving estimates for the unsampled values.
+	 * @param name e.g. "sampling"
+	 * @param prob (0,1]
+	 * @param agg
+	 * @return sampling-wrapped agg
+	 */
+	public static Aggregation random(String name, double prob, Aggregation agg) {
+		Utils.check4null(agg);
+		assert MathUtils.isProb(prob) && prob > 0;
+		Aggregation ragg = new Aggregation(name, "random_sampler", null);
+		ragg.put("probability", prob);
+		ragg.subAggregation(agg);
+		return ragg;
 	}
 
 	/**
@@ -58,7 +77,7 @@ public class Aggregations {
 	 * Stats on a numeric field
 	 * @param name
 	 * @param field This MUST be numeric
-	 * @return
+	 * @return {count,avg,min,max,sum}
 	 */
 	public static Aggregation stats(String name, String field) {
 		return new Aggregation(name, "stats", field);
@@ -174,18 +193,30 @@ public class Aggregations {
 	}
 
 	/**
-	 * How many unique values do we have?
+	 * Approximate (and fast) count of the number of different unique values for a field.
+	 * 
 	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.6/search-aggregations-metrics-cardinality-aggregation.html
+	 * 
+	 * other props: precision_threshold (default:3000), missing (default:skip unset)
 	 * @param name
-	 * @param field
-	 * @return
+	 * @param field Unfortunately you can't use _id (without explicit setup to do so) to count docs. 
+	 * @return {value:Number}
 	 */
 	public static Aggregation cardinality(String name, String field) {
-		Aggregation leaf = new Aggregation(name, "cardinality", field);
-		return leaf;
-
+		return new Aggregation(name, "cardinality", field);
 	}
 
+	/**
+	 * value_count
+	 * 
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.6/search-aggregations-metrics-valuecount-aggregation.html
+
+	 * @return {value:Number}
+	 */
+	public static Aggregation count(String name, String field) {
+		return new Aggregation(name, "value_count", field);
+	}
+	
 	/**
 	 * TODO The ES histogram isnt terribly useful for us -- Can we craft something that can e.g.
 	 * do "histogram of breakdown by user then sum adview count"?? 
@@ -197,4 +228,5 @@ public class Aggregations {
 		// TODO Auto-generated method stub
 		throw new TodoException();
 	}	
+
 }

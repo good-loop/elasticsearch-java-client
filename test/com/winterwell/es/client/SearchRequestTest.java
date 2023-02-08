@@ -14,6 +14,11 @@ import com.winterwell.utils.Dep;
 import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.TUnit;
 
+/**
+ * See AggregationTest
+ * @author daniel
+ *
+ */
 public class SearchRequestTest extends ESTest  {
 
 	@BeforeClass
@@ -21,7 +26,7 @@ public class SearchRequestTest extends ESTest  {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
 		List<String> ids = brbt.testBulkIndexMany2();
 	}
-
+	
 	
 	@Test
 	public void testSetSize() {
