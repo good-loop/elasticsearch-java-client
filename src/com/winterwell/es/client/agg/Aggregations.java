@@ -10,6 +10,7 @@ import java.util.Map;
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.utils.MathUtils;
 import com.winterwell.utils.Utils;
+import com.winterwell.utils.TodoException;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.time.Dt;
 import com.winterwell.utils.time.TUnit;
@@ -216,4 +217,16 @@ public class Aggregations {
 		return new Aggregation(name, "value_count", field);
 	}
 	
+	/**
+	 * TODO The ES histogram isnt terribly useful for us -- Can we craft something that can e.g.
+	 * do "histogram of breakdown by user then sum adview count"?? 
+	 * @param name
+	 * @param field
+	 * @return
+	 */
+	public static Aggregation histogram(String name, String field) {
+		// TODO Auto-generated method stub
+		throw new TodoException();
+	}	
+
 }
