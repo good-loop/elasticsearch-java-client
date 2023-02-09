@@ -237,6 +237,21 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		return this;		
 	}
 	
+	public SearchRequest enableRandomSampling(Double prob2) {
+		Map sorts = (Map) body().get("aggs");
+		if (sorts == null) {
+			Log.d(LOGTAG, "no aggregation for random sampling to enable");
+			return this;
+		}
+		if (sorts.get("sampling") != null) {
+			Log.d(LOGTAG, "already had random sampling aggregations");
+			return this;
+		}
+		body.put("aggs", new ArrayMap("sampling",
+				new ArrayMap("random_sampler", new ArrayMap<String, Double>("probability", prob2), "aggs", sorts)));
+		return this;
+	}
+	
 	/**
 	 * See {@link Suggesters}
 	 * @return this
