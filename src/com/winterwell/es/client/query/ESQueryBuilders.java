@@ -332,7 +332,7 @@ public class ESQueryBuilders {
 	 * @param asList
 	 * @return
 	 */
-	public static ESQueryBuilder ids(List<String> ids) {
+	public static ESQueryBuilder ids(Collection<String> ids) {
 		Map termValue = new ArrayMap("ids", new ArrayMap(
 				"values", ids
 			));			
