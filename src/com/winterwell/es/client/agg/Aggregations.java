@@ -37,6 +37,7 @@ public class Aggregations {
 	}
 	
 	/**
+	 * @deprecated wrap it in SearchRequest instead.
 	 * Wrap an aggregation, making it use random sampling.
 	 * The results are scaled to account for the sampling, giving estimates for the unsampled values.
 	 * @param name e.g. "sampling"
