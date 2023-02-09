@@ -118,7 +118,7 @@ public class ESQueryBuilders {
 	 */
 	public static ESQueryBuilder termQuery(String field, Object value, Double boost) {
 		if ("id".equals(field)) {
-			Log.e("ESQueryBuilder", "id:"+value+" should use ids query not termQuery");
+			Log.e("ESQueryBuilder", "id:"+value+" should use ids query not termQuery (this query is liable to return no results)");
 			// TODO https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-ids-query.html
 		}
 		Map termValue;
