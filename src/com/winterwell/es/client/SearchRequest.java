@@ -237,6 +237,13 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		return this;		
 	}
 	
+	/**
+	 * @deprecated random sampling should use {@link Aggregations#random(String, double, Aggregation)}
+	 * There's no need for duplicate code in SearchRequest
+	 * 
+	 * @param prob2
+	 * @return
+	 */
 	public SearchRequest enableRandomSampling(Double prob2) {
 		Map sorts = (Map) body().get("aggs");
 		if (sorts == null) {
