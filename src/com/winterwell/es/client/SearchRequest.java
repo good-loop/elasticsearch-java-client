@@ -212,7 +212,7 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	 */
 	public SearchRequest addAggregation(Aggregation dh) {
 		// NB: This is copy pasta Aggregation.subAggregation()
-		Map sorts = (Map) body().get("aggs");
+		Map aggs = (Map) body().get("aggs");
 		
 //		// You were not supposed to add aggregation after turning on random sampling, but here it will handle it anyway
 //		Map<String, ?> sampling = (Map<String, ?>) body().get("aggregations");
@@ -220,12 +220,12 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 //			sorts = (Map<String, ?>) ((Map<String, ?>) body().get("aggregations")).get("sampling");
 //		}
 		
-		if (sorts==null) {
-			sorts = new ArrayMap();
-			body.put("aggs", sorts);
+		if (aggs==null) {
+			aggs = new ArrayMap();
+			body.put("aggs", aggs);
 		}
 		// e.g.      "grades_stats" : { "stats" : { "field" : "grade" } }
-		Object noOld = sorts.put(dh.name, dh);
+		Object noOld = aggs.put(dh.name, dh);
 		// safety check
 		if (noOld != null) {
 			if (noOld==dh) {
