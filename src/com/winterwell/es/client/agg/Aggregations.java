@@ -4,6 +4,8 @@
 package com.winterwell.es.client.agg;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -37,7 +39,6 @@ public class Aggregations {
 	}
 	
 	/**
-	 * @deprecated wrap it in SearchRequest instead.
 	 * Wrap an aggregation, making it use random sampling.
 	 * The results are scaled to account for the sampling, giving estimates for the unsampled values.
 	 * @param name e.g. "sampling"
@@ -47,10 +48,31 @@ public class Aggregations {
 	 */
 	public static Aggregation random(String name, double prob, Aggregation agg) {
 		Utils.check4null(agg);
+		return random(name, prob, Collections.singletonList(agg));
+	}
+	
+	
+	/**
+	 * Wrap several aggregations, making them all use random sampling.
+	 * The results are scaled to account for the sampling, giving estimates for the unsampled values.
+	 * 
+	 * You can set the seed with .put("seed", int) on the returned object to fix the results.
+	 * 
+	 * See https://www.elastic.co/guide/en/elasticsearch/reference/master/search-aggregations-random-sampler-aggregation.html#random-sampler-top-level-params
+	 * 
+	 * @param name e.g. "sampling"
+	 * @param prob (0,1]
+	 * @param agg
+	 * @return sampling-wrapped aggs	 * 
+	 */
+	public static Aggregation random(String name, double prob, Collection<Aggregation> aggs) {
+		Utils.check4null(name, aggs);
 		assert MathUtils.isProb(prob) && prob > 0;
 		Aggregation ragg = new Aggregation(name, "random_sampler", null);
 		ragg.put("probability", prob);
-		ragg.subAggregation(agg);
+		for (Aggregation agg : aggs) {
+			ragg.subAggregation(agg);	
+		}		
 		return ragg;
 	}
 

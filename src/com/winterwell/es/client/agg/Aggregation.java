@@ -114,7 +114,11 @@ public class Aggregation implements IHasJson {
 		if (aggs==null) {
 			aggs = new ArrayMap();
 		}
-		aggs.put(dh.name, dh); //.toJson2());
+		Aggregation old = aggs.put(dh.name, dh);
+		// safety check
+		if (old != null && ! old.equals(dh)) {
+			throw new IllegalStateException("Duplicate name sub-aggregation: "+dh.name+" "+old+" vs "+dh);
+		}
 		return this;		
 	}
 

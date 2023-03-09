@@ -10,9 +10,9 @@ import com.winterwell.utils.time.Time;
 public class ESConfig {
 
 	/**
-	 * What version of ESJC is this?
+	 * What version of ESJC is this? Should match BuildESJavaClient
 	 */
-	public static final String CLIENT_VERSION = "1.1.0";
+	public static final String CLIENT_VERSION = "1.2.2";
 	public static final String ES_SUPPORTED_VERSION = "8.0";
 	
 	/**

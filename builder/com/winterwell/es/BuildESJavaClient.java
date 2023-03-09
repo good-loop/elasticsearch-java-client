@@ -12,10 +12,15 @@ import com.winterwell.web.app.KServerType;
 
 public class BuildESJavaClient extends BuildWinterwellProject {
 
+	/**
+	 * Should match ESConfig (separate for easier build dependencies)
+	 */
+	public static final String CLIENT_VERSION = "1.2.2"; // Mar 2023
+	
 	public BuildESJavaClient() {
 		super("elasticsearch-java-client");
 		setIncSrc(true);
-		setVersion("1.2.1-ES7/8");  // Jan 2023
+		setVersion(CLIENT_VERSION);
 	}
 
 	@Override
