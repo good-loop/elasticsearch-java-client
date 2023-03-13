@@ -178,6 +178,8 @@ public class ESQueryBuilders {
 	}
 	
 	/**
+	 * @deprecated Prefer explicit start/end handling
+	 * 
 	 * Includes upper and lower
 	 * @param field
 	 * @param start NB: older than WELL_OLD=1900 is ignored
@@ -185,6 +187,21 @@ public class ESQueryBuilders {
 	 * @return
 	 */
 	public static ESQueryBuilder dateRangeQuery(String field, Time start, Time end) {
+		return dateRangeQuery(field, start, true, end, true); // include start & end was the original behaviour -- so be careful if changing that!
+	}
+	
+	/**
+	 * 
+	 * @param field
+	 * @param start NB: older than WELL_OLD=1900 is ignored
+	 * @param includeStart Suggested value: true (see below)
+	 * @param end NB: beyond WELL_FUTURE=3000AD is ignored
+	 * @param end Suggested value: false 
+	 * With [inc-start:true, inc-end:false) a series of date range queries will exactly cover the data.
+	 * @param includeEnd
+	 * @return
+	 */
+	public static ESQueryBuilder dateRangeQuery(String field, Time start, boolean includeStart, Time end, boolean includeEnd) {
 		assert field != null;
 		if (start==null && end==null) throw new NullPointerException("Must provide one of start/end");
 		if (start !=null && end !=null && ! end.isAfter(start)) {
@@ -193,11 +210,11 @@ public class ESQueryBuilders {
 		Map rq = new ArrayMap();
 		if (start!=null && start.isAfter(TimeUtils.WELL_OLD)) {
 			rq.put("from", start.toISOString());
-			rq.put("include_lower", true);
+			rq.put("include_lower", includeStart);
 		}
 		if (end!=null && end.isBefore(TimeUtils.WELL_FUTURE)) {
 			rq.put("to", end.toISOString());
-			rq.put("include_upper", true);
+			rq.put("include_upper", includeEnd);
 		}
 		Map must = new ArrayMap("range", 
 				new ArrayMap(field, rq));
