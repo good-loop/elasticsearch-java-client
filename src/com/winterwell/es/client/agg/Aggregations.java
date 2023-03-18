@@ -115,7 +115,15 @@ public class Aggregations {
 	public static Aggregation sum(String name, String field) {
 		return new Aggregation(name, "sum", field);
 	}
-	
+
+	/**
+	 * TODO weighted average too
+	 * 
+	https://www.elastic.co/guide/en/elasticsearch/reference/7.9/search-aggregations-metrics-avg-aggregation.html
+	*/
+	public static Aggregation avg(String name, String field) {
+		return new Aggregation(name, "avg", field);
+	}
 	/**
 	 * document count by field=value,
 	 * If you want to sum a numerical value from the documents, use this with a stats() subAggregation
