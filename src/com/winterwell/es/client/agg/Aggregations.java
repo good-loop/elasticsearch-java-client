@@ -68,6 +68,7 @@ public class Aggregations {
 	public static Aggregation random(String name, double prob, Collection<Aggregation> aggs) {
 		Utils.check4null(name, aggs);
 		assert MathUtils.isProb(prob) && prob > 0;
+		assert prob <= 0.5 || prob==1 : prob+" fail. ES prob rules: must be between 0.0 and 0.5 or exactly 1.0";
 		Aggregation ragg = new Aggregation(name, "random_sampler", null);
 		ragg.put("probability", prob);
 		for (Aggregation agg : aggs) {
