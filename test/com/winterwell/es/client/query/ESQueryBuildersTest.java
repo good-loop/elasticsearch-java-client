@@ -1,7 +1,5 @@
 package com.winterwell.es.client.query;
 
-import static org.junit.Assert.*;
-
 import java.util.Arrays;
 
 import org.junit.Test;
