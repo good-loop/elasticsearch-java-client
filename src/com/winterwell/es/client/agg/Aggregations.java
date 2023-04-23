@@ -28,7 +28,7 @@ public class Aggregations {
 	 * Default to one day interval
 	 */
 	public static Aggregation dateHistogram(String name, String field) {
-		return dateHistogram(name, field, TUnit.DAY.dt);
+		return dateHistogram(name, field, TUnit.DAY.dt, null);
 	}
 	
 	public static Aggregation filtered(String name, ESQueryBuilder filter, Aggregation agg) {
@@ -80,12 +80,16 @@ public class Aggregations {
 	/**
 	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-datehistogram-aggregation.html
 	 * @param name
-	 * @param interval e.g. day / month / hour
+	 * @param interval e.g. day / month / hour Warning: Unit intervals (e.g. 1 day) use calendar logic. Otherwise (e.g. 5 minutes) it uses fixed-interval logic.
+	 * @param bucketTimeZone optional (defaults to UTC) https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-datehistogram-aggregation.html#datehistogram-aggregation-time-zone
 	 * @return
 	 */
-	public static Aggregation dateHistogram(String name, String field, Dt interval) {		
+	public static Aggregation dateHistogram(String name, String field, Dt interval, String bucketTimeZone) {		
 		// if you don’t specify a time zone, UTC is used. <-- OK
-		Aggregation agg = new Aggregation(name, "date_histogram", field);		
+		Aggregation agg = new Aggregation(name, "date_histogram", field);
+		if (bucketTimeZone != null) {
+			agg.put("time_zone", bucketTimeZone);
+		}
 		if (interval.getValue() == 1.0) { 
 			// minute, hours, day, week, month, quarter, year are all supported
 			String _interval = interval.getUnit().toString().toLowerCase();
