@@ -380,10 +380,10 @@ IHasJson
 	}
 
 	/**
-	 * @return Never null - can throw exceptions
+	 * @return Can be null when paging
 	 */
 	@Override
-	public long getTotal() throws IllegalArgumentException {
+	public Long getTotal() throws IllegalArgumentException {
 		if ( ! isSuccess()) throw error;
 		Map<String, Object> map = getJsonMap();
 		Map hits = (Map) map.get("hits");
@@ -393,7 +393,8 @@ IHasJson
 		// c.f. https://www.elastic.co/guide/en/elasticsearch/reference/7.x/search-request-track-total-hits.html
 		Object hitTotal = hits.get("total");
 		if (hitTotal == null){
-			throw new IllegalArgumentException("hitTotal field cannot be null "+hits);
+			Log.w("null hitTotal field "+hits.size()+" "+hits);
+			return null;			
 		}
 		// ESv6
 		if (hitTotal instanceof Number) {
