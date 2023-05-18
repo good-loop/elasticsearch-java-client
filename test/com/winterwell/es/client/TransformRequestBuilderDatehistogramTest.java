@@ -106,7 +106,7 @@ public class TransformRequestBuilderDatehistogramTest
 		} while (!finished);
 															// Check values as expected
 		SearchResponse resp = esClient.prepareSearch(DEST).addSort(Sort.fieldSort("time")).get();
-		Assert.assertEquals("3 rows expected", 3, resp.getTotal());
+		Assert.assertEquals("3 rows expected", 3, 0+resp.getTotal());
 		Map first = (Map) resp.getHits().get(0).get("_source");
 		Assert.assertEquals("First bucket is midday", "2022-11-01T12:00:00.000Z", first.get("time"));
 		Assert.assertEquals("First bucket has count 3", 3.0, first.get("count"));
