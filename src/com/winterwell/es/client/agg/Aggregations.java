@@ -151,43 +151,6 @@ public class Aggregations {
 	}
 
 	/**
-	 * Can ES output be simplified??
-	 * @param aggResult
-	 * @return
-	 */
-	public static Map<String,Object> simplify(Map<String,Object> aggResult) {
-//		Map<String, Object> simpler = new ArrayMap();
-//		// from {buckets -> {key, doc_count by_time -> sub-agg}} 
-//		List<Map> buckets = (List) aggResult.get("buckets");
-//		if (buckets==null) {
-//			
-//		}
-//		for (Map<String,Object> bucket : buckets) {
-//			String key = (String) bucket.get("key_as_string");
-//			Object key = bucket.get("key");
-//			// does it have a sub-aggregation in it?
-//			boolean subAgg = false;
-//			for(Map.Entry me : bucket.entrySet()) {
-//				// which is a value that's a map and has buckets in 
-//				Object v = me.getValue();
-//				if (v instanceof Map && ((Map) v).containsKey("buckets")) {
-//					Map vs = simplify((Map)v);
-//					simpler.put(""+key, vs);
-//					subAgg = true;
-//					break; // that's all for this bucket
-//				}
-//			}
-//			if ( ! subAgg) {
-//				continue;
-//			}
-//		}
-		// to {key -> sub-key -> stats
-		
-				
-		return aggResult;
-	}
-
-	/**
 	 * See https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-daterange-aggregation.html
 	 * @param name
 	 * @param field
