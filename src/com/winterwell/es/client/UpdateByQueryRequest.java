@@ -16,7 +16,16 @@ public class UpdateByQueryRequest extends UpdateRequest {
 	
 	public UpdateByQueryRequest(ESHttpClient hClient) {
 		super(hClient);
-		ReflectionUtils.setPrivateField(this, "endpoint", "_update_by_query");
+//		ReflectionUtils.setPrivateField(this, "endpoint", "_update_by_query");
+	}
+	
+	@Override
+	protected StringBuilder getUrl(String server) {
+		// HACK: change the url from UpdateRequest
+		StringBuilder u = super.getUrl(server);
+		String su = u.toString();
+		su = su.replace("/_update/", "/_update_by_query/");
+		return new StringBuilder(su);
 	}
 	
 	/**

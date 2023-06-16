@@ -15,6 +15,31 @@ public class UpdateByQueryRequestBuilderTest extends ESTest {
 
 
 	@Test
+	public void testPatchSoGiveIDs() {
+		ESHttpClient esjc = getESJC();
+		esjc.debug = true;
+						
+		UpdateByQueryRequest up = new UpdateByQueryRequest(esjc);
+		up.setIndex("charity");
+		up.debug = true;		
+		ESQueryBuilder qb = ESQueryBuilders.boolQuery()
+				.mustNot(ESQueryBuilders.existsQuery("@id"))
+				.must(ESQueryBuilders.existsQuery("id"));
+		up.addQuery(qb);		
+		up.setScript("ctx._source[\"@id\"]=ctx._source.id");
+		up.setScriptLang("painless");
+		up.setDebug(true);
+		up.setRefresh(KRefresh.TRUE);
+		IESResponse resp3 = up.get().check();
+		Printer.out(resp3);
+		
+//		Map<String, Object> got = esjc.get(path);
+//		System.out.println(got);
+//		assert got.get("bar").equals("Mars");
+//		assert got.get("foo").equals("hello");
+	}
+
+	@Test
 	public void testUnsetQuery() {
 		ESHttpClient esjc = getESJC();
 		esjc.debug = true;
