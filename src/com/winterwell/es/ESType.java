@@ -150,6 +150,10 @@ public class ESType extends LinkedHashMap<String,Object> {
 		return this;
 	}
 	
+	/**
+	 * type=object i.e. Map
+	 * @return this
+	 */
 	public ESType object() {
 		put("type", "object");
 		return this;
