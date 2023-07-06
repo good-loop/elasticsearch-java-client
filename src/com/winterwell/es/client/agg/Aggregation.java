@@ -5,6 +5,7 @@ import java.util.Map;
 import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.containers.Containers;
+import com.winterwell.utils.log.Log;
 import com.winterwell.utils.web.IHasJson;
 
 /**
@@ -138,6 +139,22 @@ public class Aggregation implements IHasJson {
 	 */
 	public String getType() {
 		return type;
+	}
+
+	/**
+	 * By default, terms are sorted by document_count.
+	 * Sort buckets by order. Use with `terms`
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-terms-aggregation.html#search-aggregations-bucket-terms-aggregation-order
+	 * @param sortOn Usually "_key"
+	 * @param asc_desc Use "desc" to get the highest values
+	 * @return 
+	 */
+	public Aggregation setOrder(String sortOn, String asc_desc) {
+		if ( ! type.contains("terms")) {
+			throw new IllegalStateException("order is only available for aggregation by terms");
+		}
+		put("order", new ArrayMap(sortOn, asc_desc));
+		return this;
 	}
 
 }
