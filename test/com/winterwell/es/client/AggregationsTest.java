@@ -1,16 +1,23 @@
 package com.winterwell.es.client;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.winterwell.es.ESTest;
+import com.winterwell.es.UtilsForESTests;
 import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.agg.AggregationResults;
 import com.winterwell.es.client.agg.Aggregations;
+import com.winterwell.es.client.query.ESQueryBuilders;
+import com.winterwell.gson.FlexiGson;
+import com.winterwell.utils.Dep;
 import com.winterwell.utils.MathUtils;
 import com.winterwell.utils.Printer;
+import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.web.SimpleJson;
 
 /**
@@ -40,6 +47,7 @@ public class AggregationsTest extends ESTest  {
 		assert v.doubleValue() > 10 : ar;
 	}
 
+	
 	@Test
 	public void testRandom_Count() {
 		ESHttpClient es = new ESHttpClient();
@@ -58,6 +66,65 @@ public class AggregationsTest extends ESTest  {
 		Number approxv = SimpleJson.get(ar.map(), "n", "value");
 		assert MathUtils.approx(v.doubleValue(), approxv.doubleValue());
 		assert approxv.doubleValue() > 50 : ar;
+	}
+	
+	@Test
+	public void testSort() {
+		ESHttpClient es = new ESHttpClient();
+		String INDEX = "testsort";
+		List<String> ids = new ArrayList();
+
+		{ // create docs
+			Dep.setIfAbsent(FlexiGson.class, new FlexiGson());
+			UtilsForESTests.init();
+			ESHttpClient esc = getESJC();		
+			
+			BulkRequest bulk = esc.prepareBulk();
+			for(int i=0; i<10; i++) {
+				for(int j=0; j<i; j++) {
+					String id = "s_"+i+"_"+j;
+					IndexRequest pi = esc.prepareIndex(INDEX, id);			
+					pi.setBodyMap(new ArrayMap("i",i, 
+							"v", i+j, 
+							"name", "name"+i));
+					bulk.add(pi);
+					ids.add(id);
+				}
+			}
+			{	// special case: low doc count, high sum
+				IndexRequest pi = esc.prepareIndex(INDEX, "s_99_99");			
+				pi.setBodyMap(new ArrayMap("i",99, 
+						"v", 1000, 
+						"name", "name"+99));
+				bulk.add(pi);
+			}
+			bulk.setRefresh(KRefresh.WAIT_FOR);
+			bulk.setDebug(true);
+			BulkResponse br = bulk.get();
+			assert ! br.hasErrors() : br.getError();
+			
+			Map<String, Object> got = esc.get(INDEX, "simple", "s_2_2");
+			System.out.println(got);
+		}
+		
+		
+		SearchRequest s = es.prepareSearch(INDEX);
+		s.setDebug(true);
+
+		Aggregation leaf = Aggregations.terms("by_i", "i");
+		leaf.setSize(3);
+		leaf.setOrder("_key", "desc");
+		// HACK avoid "unset" -> parse exception
+		leaf.setMissing(0);
+		Aggregation sumag = Aggregations.sum("sum_v", "v");
+		sumag.setMissing(0);
+		leaf.subAggregation(sumag);
+		s.addAggregation(leaf);
+		
+		SearchResponse sr = (SearchResponse) s.get().check();
+		AggregationResults arn = sr.getAggregationResults("by_i");
+		Printer.out(arn);
+		assert arn.toString().contains("99");
 	}
 
 }

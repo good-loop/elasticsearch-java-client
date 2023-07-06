@@ -15,7 +15,7 @@ public class BuildESJavaClient extends BuildWinterwellProject {
 	/**
 	 * Should match ESConfig (separate for easier build dependencies)
 	 */
-	public static final String CLIENT_VERSION = "1.2.2"; // Mar 2023
+	public static final String CLIENT_VERSION = "1.2.3"; // Jun 2023
 	
 	public BuildESJavaClient() {
 		super("elasticsearch-java-client");
