@@ -356,4 +356,17 @@ public class ESQueryBuilders {
 			));			
 		return new ESQueryBuilder(termValue);
 	}
+	
+	/**
+	 * See
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-wildcard-query.html
+	 * @param value 
+	 * @return
+	 */
+	public static ESQueryBuilder wildcard(String field, String value) {
+		Map qmap = new ArrayMap("wildcard", new ArrayMap(field, new ArrayMap(
+			"value", value
+		)));
+		return new ESQueryBuilder(qmap);
+	}
 }
