@@ -6,6 +6,7 @@ import com.winterwell.utils.Utils;
 import com.winterwell.utils.io.Option;
 import com.winterwell.utils.time.TUnit;
 import com.winterwell.utils.time.Time;
+import com.winterwell.utils.web.ISerializeJson;
 
 public class ESConfig {
 
@@ -62,7 +63,7 @@ public class ESConfig {
 		return protocol+"://"+server+(port>0? ":"+port : "");
 	}
 	
-	transient private Gson gson;
+	transient private ISerializeJson gson;
 	
 	/**
 	 * Bit of a hack. When creating indices, its nice to use a versioned-name + public-alias.
@@ -77,14 +78,14 @@ public class ESConfig {
 	@Option(description="milliseconds for the http request to timeout")
 	public long esRequestTimeout = TUnit.MINUTE.millisecs / 3; // 20 seconds to comply
 		
-	public Gson getGson() {
+	public ISerializeJson getGson() {
 		if (gson!=null) return gson;
 		// if Gson has not been setup yet, return a vanilla one for now (but don't set it)
 		gson = Dep.has(Gson.class)? Dep.get(Gson.class) : null;
 		return gson==null? new Gson() : gson;
 	}
 	
-	public ESConfig setGson(Gson gson) {
+	public ESConfig setGson(ISerializeJson gson) {
 		this.gson = gson;		
 		// ??could we put in a type adapter
 		return this;

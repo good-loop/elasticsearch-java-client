@@ -7,6 +7,11 @@ import java.util.Map;
 import com.winterwell.utils.containers.AbstractIterator;
 import com.winterwell.utils.time.Dt;
 
+/**
+ * This is a wrapper for SearchScrollRequest which handles scrolling over all records
+ * @author daniel
+ *
+ */
 public class SearchRequestScrollOverAll implements Iterable<List<Map>> {
 
 	private final ESHttpClient client;

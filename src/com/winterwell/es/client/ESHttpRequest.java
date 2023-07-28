@@ -24,6 +24,7 @@ import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.ArrayMap;
 import com.winterwell.utils.containers.ArraySet;
 import com.winterwell.utils.log.Log;
+import com.winterwell.utils.web.ISerializeJson;
 import com.winterwell.utils.web.WebUtils;
 import com.winterwell.utils.web.WebUtils2;
 import com.winterwell.web.FakeBrowser;
@@ -182,7 +183,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		return setIndices(idx);
 	}
 
-	Gson gson() {
+	ISerializeJson gson() {
 		return hClient.config.getGson();
 	}
 	

@@ -16,6 +16,7 @@ import com.winterwell.utils.Utils;
 import com.winterwell.utils.containers.Containers;
 import com.winterwell.utils.log.Log;
 import com.winterwell.utils.web.IHasJson;
+import com.winterwell.utils.web.ISerializeJson;
 import com.winterwell.utils.web.SimpleJson;
 import com.winterwell.web.ajax.JThing;
 
@@ -172,7 +173,7 @@ IHasJson
 	
 	
 	
-	private Gson gson() {
+	private ISerializeJson gson() {
 		// req should never be null -- unless its been serialised and back		
 		if (req==null || req.hClient==null) {
 			// A deserialised response (hence with no request).
@@ -289,7 +290,8 @@ IHasJson
 		Map<String, Object> map = getParsedJson();
 		Map hits = (Map) map.get("hits");
 		Object hitsList = hits.get("hits");
-		return (List<Map>) hitsList;
+		if (hitsList == null) return null; // ever??
+		return Containers.asList(hitsList); // NB: in case the json-serializer returns an array (gson doesn't but others do)
 	}
 
 	@Override
@@ -349,7 +351,7 @@ IHasJson
 		check();
 		Map<String, Object> jobj = getJsonMap();
 		List<Map> hits = (List<Map>) ((Map)jobj.get("hits")).get("hits");
-		final Gson _gson = gson();
+		final ISerializeJson _gson = gson();
 		List<ESHit<X>> results = new ArrayList();
 		for (Map hit : hits) {
 			try { // avoid one bad result breaking the list 

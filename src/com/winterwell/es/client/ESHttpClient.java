@@ -383,6 +383,12 @@ public class ESHttpClient implements Flushable {
 		return new BulkRequest(this);
 	}
 
+	/**
+	 * 
+	 * @param scrollId
+	 * @return
+	 * @see SearchRequestScrollOverAll which is a wrapper for using this
+	 */
 	public SearchScrollRequest prepareSearchScroll(String scrollId) {
 		return new SearchScrollRequest(this, scrollId, TUnit.MINUTE.dt);
 	}
