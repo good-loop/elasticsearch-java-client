@@ -87,7 +87,7 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 	String type;
 	String id;
 	
-	protected ArraySet<String> getIndices() {
+	public ArraySet<String> getIndices() {
 		return indices;
 	}
 	

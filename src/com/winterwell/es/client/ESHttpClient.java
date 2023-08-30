@@ -439,11 +439,21 @@ public class ESHttpClient implements Flushable {
 	 * @return
 	 */
 	public String getPointInTime(String index, Dt keep_alive) {
+		return getPointInTime(new String[] {index}, keep_alive);
+	}
+	
+	/**
+	 * The more flexible but less used version of {@link #getPointInTime(String, Dt)}
+	 * @param indices
+	 * @param keep_alive
+	 * @return
+	 */
+	public String getPointInTime(String[] indices, Dt keep_alive) {
 		String ka = ESUtils.dtToString(keep_alive);
 		ESHttpRequest r = new ESHttpRequest<>(this, "_pit");
 		r.method = "POST";
 		r.setDebug(debug);
-		r.setIndex(index);
+		r.setIndices(indices);
 		r.getParams().put("keep_alive", ka);
 		IESResponse response = r.get().check();
 		String pit = (String) response.getParsedJson().get("id");

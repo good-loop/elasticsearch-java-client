@@ -57,6 +57,9 @@ public interface SearchResponse extends IESResponse {
 
 	<X> List<ESHit<X>> getHits(Class<? extends X> type);
 
+	/**
+	 * @return values to use to page through the search. This needs a sort -- null otherwise.
+	 */
 	List getSearchAfter();
 
 	String getPointInTime();

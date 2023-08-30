@@ -192,6 +192,8 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	}
 	
 	/**
+	@deprecated > We no longer recommend using the scroll API for deep pagination. If you need to preserve the index state while paging through more than 10,000 hits, use the search_after parameter with a point in time (pit).
+	
 	 * How long to keep scroll resources open between requests.
 	 * NB: Scroll is typically used with setSort("_doc");
 	 * 
@@ -279,7 +281,7 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	}
 
 	/**
-	 * Gives more efficiency if paging.
+	 * false Gives more efficiency if paging, esp with sort=_shard_doc
 	 * See https://www.elastic.co/guide/en/elasticsearch/reference/8.3/paginate-search-results.html
 	 * @param b
 	 */
@@ -291,7 +293,8 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 	 * This must be used with a sort.
 	 * 
 	 * See https://www.elastic.co/guide/en/elasticsearch/reference/8.3/paginate-search-results.html
-	 * @param sa the sort values from the last hist returned in the previous page of search results
+	 * @param sa The sort values from the last hit returned in the previous page of search results.
+	 * Use {@link SearchResponse#getSearchAfter()} to get this.
 	 */
 	public void setSearchAfter(List sa) {
 		if (sa==null) { // odd, but OK
@@ -301,6 +304,11 @@ public class SearchRequest extends ESHttpRequest<SearchRequest,SearchResponse> {
 		body().put("search_after", sa);
 	}
 
+	/**
+	 * https://www.elastic.co/guide/en/elasticsearch/reference/8.9/point-in-time-api.html
+	 * @param pit
+	 * @param keepAlive
+	 */
 	public void setPointInTime(String pit, Dt keepAlive) {
 		setIndices(); // no index
 		String ka = ESUtils.dtToString(keepAlive);
