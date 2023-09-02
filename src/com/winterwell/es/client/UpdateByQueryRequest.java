@@ -4,7 +4,6 @@ import java.util.Map;
 
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.es.client.query.ESQueryBuilders;
-import com.winterwell.utils.ReflectionUtils;
 
 public class UpdateByQueryRequest extends UpdateRequest {
 
