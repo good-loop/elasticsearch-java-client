@@ -12,6 +12,8 @@ import com.winterwell.es.UtilsForESTests;
 import com.winterwell.es.client.agg.Aggregation;
 import com.winterwell.es.client.agg.AggregationResults;
 import com.winterwell.es.client.agg.Aggregations;
+import com.winterwell.es.client.query.ESQueryBuilder;
+import com.winterwell.es.client.query.ESQueryBuilders;
 import com.winterwell.gson.FlexiGson;
 import com.winterwell.utils.Dep;
 import com.winterwell.utils.MathUtils;
@@ -30,7 +32,29 @@ public class AggregationsTest extends ESTest  {
 		BulkRequestBuilderTest brbt = new BulkRequestBuilderTest();
 		List<String> ids = brbt.testBulkIndexMany2();
 	}
-	
+
+	@Test
+	public void testStats() {
+		ESHttpClient es = new ESHttpClient();
+		SearchRequest s = es.prepareSearch(BulkRequestBuilderTest.INDEX);
+		s.setDebug(true);
+		ESQueryBuilder q = 
+				ESQueryBuilders.must(
+					ESQueryBuilders.existsQuery("weight"),
+					ESQueryBuilders.termQuery("format","display")
+				);
+		s.setQuery(q);
+		Aggregation agg = Aggregations.stats("weight", "weight");
+		s.addAggregation(agg);
+		SearchResponse sr = (SearchResponse) s.get().check();
+		AggregationResults ar = sr.getAggregationResults("approx");
+		Printer.out(sr);
+		Printer.out(ar);
+		Number v = (Number) ar.getField("value");
+		assert v.doubleValue() > 10 : ar;
+	}
+
+
 	@Test
 	public void testCardinality() {
 		ESHttpClient es = new ESHttpClient();
