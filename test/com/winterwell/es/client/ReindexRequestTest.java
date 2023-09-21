@@ -12,6 +12,22 @@ import com.winterwell.utils.containers.ArrayMap;
 
 public class ReindexRequestTest {
 
+/**
+curl -XPOST 'http://localhost:9200/_reindex' -d '{"source":{"index":"charity.draft"},"dest":{"index":"ngo.draft"}}' -H 'Content-Type: application/json'
+
+curl -XPOST 'http://localhost:9200/_reindex' -d '{"source":{"index":"advert.draft"},"dest":{"index":"ngo.draftx"}}' -H 'Content-Type: application/json'
+ */
+	@Test
+	public void testReindexNGO() {
+		UtilsForESTests.init();		
+		ESHttpClient es = Dep.get(ESHttpClient.class);
+		
+		ReindexRequest rr = new ReindexRequest(es, "charity.draftx", "ngo.draftx");
+		rr.setDebug(true);
+		IESResponse resp = rr.get();
+		resp.check();
+	}
+	
 	@Test
 	public void testReindexRequest() {
 		UtilsForESTests.init();
