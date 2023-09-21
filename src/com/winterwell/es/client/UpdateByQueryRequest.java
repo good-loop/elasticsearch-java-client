@@ -5,6 +5,11 @@ import java.util.Map;
 import com.winterwell.es.client.query.ESQueryBuilder;
 import com.winterwell.es.client.query.ESQueryBuilders;
 
+/**
+ * @testedby UpdateByQueryRequestBuilderTest
+ * @author daniel
+ *
+ */
 public class UpdateByQueryRequest extends UpdateRequest {
 
 
