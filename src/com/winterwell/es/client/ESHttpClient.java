@@ -424,6 +424,7 @@ public class ESHttpClient implements Flushable {
 	}
 
 	/**
+	 * @deprecated Moved to {@link TransformClient}
 	 * Delete a transform job
 	 * @param transform_job
 	 * @return

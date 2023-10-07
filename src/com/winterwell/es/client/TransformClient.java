@@ -33,4 +33,13 @@ public final class TransformClient {
 	public TransformRequest prepareTransformStats(String transform_job) {
 		return new TransformRequest(esc, transform_job+"/_stats", "GET");
 	}
+	
+	/**
+	 * Delete a transform job
+	 * @param transform_job
+	 * @return
+	 */
+	public TransformRequest prepareTransformDelete(String transform_job) {
+		return new TransformRequest(esc, transform_job, "DELETE");
+	}
 }
