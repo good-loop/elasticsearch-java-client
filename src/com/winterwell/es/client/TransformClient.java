@@ -35,7 +35,8 @@ public final class TransformClient {
 	}
 	
 	/**
-	 * Delete a transform job
+	 * Delete a transform job.
+	 * Note: the job must be stopped, or this will throw an http code 409 "conflict" exception
 	 * @param transform_job
 	 * @return
 	 */
