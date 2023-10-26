@@ -431,20 +431,6 @@ public class ESHttpRequest<SubClass extends ESHttpRequest, ResponseSubClass exte
 		} catch(Throwable ex) {
 			throw wrapError(ex, this);
 		} finally {
-//			// Debug Dec 2021 - delete when fixed
-//			Dt dt = start.dt(new Time());
-//			if (TUnit.MINUTE.dt.isShorterThan(dt)) {
-//				Log.w("ESHttpRequest", "slow dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
-//				try {
-//					File debugFile = new File("temp",getClass().getSimpleName()+".slow."+Utils.getRandom().nextInt(100)+".curl");
-//					debugFile.getParentFile().mkdirs();
-//					FileUtils.write(debugFile, curl);
-//				} catch (Throwable bleurgh) {
-//					Log.w("ESJC.debug.swallow", bleurgh);
-//				}
-//			} else {
-//				Log.w("ESHttpRequest", "OK dt "+dt.convertTo(TUnit.SECOND)+" for "+curl);
-//			}
 			Thread.currentThread().setName(threadName);
 		}
 	}
