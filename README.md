@@ -3,6 +3,8 @@
 
 ESJC is a Java client for using ElasticSearch over the http API.
 
+For notes on the GL setup, see <https://wiki.good-loop.com/books/elasticsearch/page/overview>
+
 ## Why?
 
 ElasticSearch has an internal Java interface (and indeed, an internal low-level Java client) -- so why have a client library?
