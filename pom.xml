@@ -16,7 +16,11 @@
   </properties>
 
   <dependencies>
-    <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
+    <!--dependency>
+      <groupId>good-loop.com</groupId>
+      <artifactId>winterwell.bob</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency-->
     <dependency>
       <groupId>good-loop.com</groupId>
       <artifactId>winterwell.web</artifactId>
@@ -25,6 +29,11 @@
     <dependency>
       <groupId>good-loop.com</groupId>
       <artifactId>winterwell.utils</artifactId>
+      <version>0.0.1-SNAPSHOT</version>
+    </dependency>
+    <dependency>
+      <groupId>good-loop.com</groupId>
+      <artifactId>flexi-gson</artifactId>
       <version>0.0.1-SNAPSHOT</version>
     </dependency>
 	<!-- https://mvnrepository.com/artifact/com.google.guava/guava -->
@@ -62,29 +71,6 @@
               java.base/java.lang.ref=ALL-UNNAMED</argLine>
           </configuration>
         </plugin>
-
-
-        <plugin>
-          <groupId>org.apache.maven.plugins</groupId>
-          <artifactId>maven-dependency-plugin</artifactId>
-          <version>3.6.1</version>
-          <executions>
-            <execution>
-              <id>copy-dependencies</id>
-              <phase>package</phase>
-              <goals>
-                <goal>copy-dependencies</goal>
-              </goals>
-              <configuration>
-                <!--               <outputDirectory>${project.build.directory}/alternateLocation</outputDirectory>
-              <overWriteReleases>false</overWriteReleases>
-              <overWriteSnapshots>false</overWriteSnapshots>-->
-                <overWriteIfNewer>true</overWriteIfNewer>
-              </configuration>
-            </execution>
-          </executions>
-        </plugin>
-
       </plugins>
     </pluginManagement>
   </build>
